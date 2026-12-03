@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil — Resume | Frontend Web Developer</title>
+<meta name="description" content="Resume of Sahil, a frontend web developer from Kaithal, Haryana, India. HTML, CSS, JavaScript, AI tools and digital marketing.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%238b6cf7'/><text x='50' y='70' font-family='Arial,sans-serif' font-size='58' font-weight='700' text-anchor='middle' fill='%23ffffff'>S</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1b2e;
+  --muted:#5f5b78;
+  --line:#e6e2f2;
+  --accent:#6d4df2;
+  --accent2:#9b85ff;
+  --paper:#fff;
+  --soft:#f5f2ff;
+  --font-head:'Syne','Montserrat',system-ui,sans-serif;
+  --font-body:'Montserrat',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 12% -10%,#6d4df255,transparent 60%),
+    radial-gradient(760px 520px at 100% 10%,#2f80ed33,transparent 60%),
+    #070614;
+  color:var(--ink);
+  font-family:var(--font-body);
+  padding:32px 16px 60px;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.toolbar{
+  width:min(920px,100%);
+  margin:0 auto 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  color:#d9d3ff;
+}
+.toolbar p{font-size:.78rem;line-height:1.5;color:#aaa3d6}
+.toolbar .actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid #ffffff2b;
+  background:#ffffff10;
+  color:#fff;
+  border-radius:999px;
+  padding:10px 18px;
+  font:600 .78rem var(--font-body);
+  cursor:pointer;
+  transition:.25s;
+}
+.btn:hover{background:#ffffff1c;border-color:#ffffff55;transform:translateY(-1px)}
+.btn.primary{
+  background:linear-gradient(135deg,#7a5cf0,#5b3fd6);
+  border-color:#9b85ff;
+  box-shadow:0 10px 30px #6d4df266;
+}
+.btn.primary:hover{box-shadow:0 14px 36px #6d4df288}
+.page{
+  width:min(920px,100%);
+  margin:0 auto;
+  background:var(--paper);
+  border-radius:22px;
+  padding:44px 48px 40px;
+  box-shadow:0 40px 120px #0009,0 0 0 1px #ffffff14;
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:24px;
+  padding-bottom:24px;
+  border-bottom:1px solid var(--line);
+}
+.identity{display:flex;align-items:center;gap:18px}
+.logo{
+  width:64px;
+  height:64px;
+  flex:0 0 64px;
+  border-radius:18px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#7a5cf0,#3a2890);
+  color:#fff;
+  font:800 2rem var(--font-head);
+  box-shadow:0 12px 30px #6d4df24d;
+}
+h1{font:800 clamp(2rem,4vw,2.65rem)/1.05 var(--font-head);letter-spacing:-.02em}
+.role{color:var(--accent);font-weight:700;font-size:.98rem;margin-top:4px}
+.meta{color:var(--muted);font-size:.8rem;margin-top:6px}
+.availability{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid #b7e7cf;
+  background:#eefbf3;
+  color:#177a4b;
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:.72rem;
+  font-weight:700;
+  white-space:nowrap;
+}
+.availability i{
+  width:7px;height:7px;border-radius:50%;background:#1fc77a;
+  box-shadow:0 0 0 4px #1fc77a22;
+}
+.contact-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 22px;
+  padding:16px 0 22px;
+  border-bottom:1px solid var(--line);
+  font-size:.78rem;
+  color:var(--muted);
+}
+.contact-row a{color:#3c2a92;font-weight:600}
+.contact-row span{display:inline-flex;align-items:center;gap:6px}
+.summary{margin:24px 0 6px}
+.summary p{color:var(--muted);font-size:.85rem;line-height:1.75;max-width:780px}
+.grid{
+  display:grid;
+  grid-template-columns:1.55fr 1fr;
+  gap:34px;
+  margin-top:26px;
+}
+.side{border-left:1px solid var(--line);padding-left:30px}
+section.block{margin-bottom:26px;break-inside:avoid}
+section.block:last-child{margin-bottom:0}
+h2{
+  font:700 .72rem var(--font-head);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+.item{position:relative;padding-left:18px;margin-bottom:18px;break-inside:avoid}
+.item:last-child{margin-bottom:0}
+.item::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:6px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--accent2);
+  box-shadow:0 0 0 4px #6d4df21a;
+}
+.item h3{font:700 .95rem/1.35 var(--font-head);color:#241a55}
+.item .sub{color:var(--accent);font-size:.74rem;font-weight:600;margin-top:2px}
+.item .when{color:var(--muted);font-size:.7rem;font-weight:600;margin-top:2px}
+.item p{color:var(--muted);font-size:.78rem;line-height:1.65;margin-top:6px}
+.item ul{margin:7px 0 0 16px;color:var(--muted);font-size:.77rem;line-height:1.65}
+.item li{margin-bottom:3px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips span{
+  border:1px solid #dcd5f5;
+  background:var(--soft);
+  color:#43367a;
+  border-radius:999px;
+  padding:5px 11px;
+  font-size:.69rem;
+  font-weight:600;
+}
+.skill-group{margin-bottom:14px}
+.skill-group:last-child{margin-bottom:0}
+.skill-group h4{font-size:.74rem;color:#3a2f6e;margin-bottom:7px}
+.side .item p{font-size:.75rem}
+.side .contact-list{display:flex;flex-direction:column;gap:8px;font-size:.74rem;color:var(--muted)}
+.side .contact-list a{color:#3c2a92;font-weight:600;word-break:break-word}
+.footer{
+  margin-top:30px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  color:#8a85a3;
+  font-size:.68rem;
+}
+@media(max-width:760px){
+  body{padding:22px 12px 44px}
+  .page{padding:30px 22px 28px;border-radius:18px}
+  .top{flex-direction:column}
+  .grid{grid-template-columns:1fr;gap:8px}
+  .side{border-left:0;border-top:1px solid var(--line);padding:24px 0 0}
+  .logo{width:54px;height:54px;flex-basis:54px;border-radius:15px;font-size:1.7rem}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;padding:0;color:#111}
+  .toolbar{display:none!important}
+  .page{width:auto;max-width:none;margin:0;padding:0;border-radius:0;box-shadow:none}
+  .top{padding-bottom:16px}
+  .contact-row{padding:10px 0 14px}
+  .grid{gap:24px;margin-top:18px}
+  .side{padding-left:22px}
+  section.block{margin-bottom:18px}
+  a{color:#111;text-decoration:none}
+  .availability{display:none}
+  .logo{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <p>Tip: click <strong>Print / Save PDF</strong>, then choose <strong>Save as PDF</strong>.</p>
+  <div class="actions">
+    <a class="btn" href="index.html">← Back to portfolio</a>
+    <button class="btn primary" id="printBtn" type="button">Print / Save PDF</button>
+  </div>
+</div>
+
+<main class="page" id="resume">
+  <header class="top">
+    <div class="identity">
+      <div class="logo" aria-hidden="true">S</div>
+      <div>
+        <h1>Sahil</h1>
+        <div class="role">Frontend Web Developer</div>
+        <div class="meta">Kaithal, Haryana, India</div>
+      </div>
+    </div>
+    <div class="availability"><i></i>Open to opportunities</div>
+  </header>
+
+  <div class="contact-row">
+    <span>Email: <a href="mailto:sahilmajra967@gmail.com">sahilmajra967@gmail.com</a></span>
+    <span>GitHub: <a href="https://github.com/sahilmajra967-web" target="_blank" rel="noopener">sahilmajra967-web</a></span>
+    <span>Portfolio: <a href="index.html">Sahil Portfolio</a></span>
+  </div>
+
+  <div class="summary">
+    <p>Frontend web developer from Kaithal, Haryana, building responsive websites with HTML, CSS and JavaScript. Passionate about creativity, learning new development skills and using modern AI tools to design, build and improve real projects. Currently studying Digital Marketing with AI and the ITI Electrician trade.</p>
+  </div>
+
+  <div class="grid">
+    <div class="main">
+      <section class="block">
+        <h2>Experience</h2>
+        <div class="item">
+          <h3>Frontend Web Developer</h3>
+          <div class="sub">Self Projects</div>
+          <div class="when">2026 — Present</div>
+          <p>Building responsive websites with HTML, CSS and JavaScript, including a gym website created with OpenCode in VS Code. Working on layout, styling, interactivity and mobile-friendly design.</p>
+        </div>
+        <div class="item">
+          <h3>AI Tools Learner</h3>
+          <div class="sub">AI Tools Class</div>
+          <div class="when">2026</div>
+          <p>Learning new AI tools in class and maintaining organised notes on every tool covered, including tools for coding, research, design, video, music and voice.</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Selected Projects</h2>
+        <div class="item">
+          <h3>Gym Website</h3>
+          <div class="sub">HTML · CSS · JavaScript</div>
+          <p>Responsive gym website built inside VS Code with the help of OpenCode and the Nemotron 3 Ultra model. Improved the layout and design step by step.</p>
+        </div>
+        <div class="item">
+          <h3>Turbo Race Game</h3>
+          <div class="sub">Google AI Studio</div>
+          <p>Bike and car racing game made on ai.studio by describing the game idea and improving it through follow-up prompts.</p>
+        </div>
+        <div class="item">
+          <h3>Personal Portfolio</h3>
+          <div class="sub">HTML · CSS · JavaScript · AI</div>
+          <p>Single-file portfolio with a dark purple theme, smooth animations, projects, AI tools, blogs, contact details and an admin panel.</p>
+        </div>
+        <div class="item">
+          <h3>YouTube Channel Banner</h3>
+          <div class="sub">Graphic Design</div>
+          <p>PUBG Gaming Sahil channel banner designed for the mobile YouTube layout.</p>
+        </div>
+        <div class="item">
+          <h3>GitHub Profile README</h3>
+          <div class="sub">GitHub · Markdown</div>
+          <p>Personal GitHub profile README introducing my work, skills and learning journey.</p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="block">
+        <h2>Skills</h2>
+        <div class="skill-group">
+          <h4>Frontend</h4>
+          <div class="chips"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Responsive Design</span></div>
+        </div>
+        <div class="skill-group">
+          <h4>Tools</h4>
+          <div class="chips"><span>VS Code</span><span>Git</span><span>GitHub</span><span>OpenCode</span></div>
+        </div>
+        <div class="skill-group">
+          <h4>AI &amp; Marketing</h4>
+          <div class="chips"><span>ChatGPT</span><span>Gemini</span><span>Claude</span><span>Google AI Studio</span><span>Digital Marketing</span></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Education</h2>
+        <div class="item">
+          <h3>Digital Marketing with AI</h3>
+          <div class="sub">Course</div>
+          <div class="when">2026 — Present</div>
+        </div>
+        <div class="item">
+          <h3>ITI Electrician</h3>
+          <div class="sub">Electricity Trade</div>
+          <div class="when">2026 — Present</div>
+        </div>
+        <div class="item">
+          <h3>12th (HSC)</h3>
+          <div class="sub">HSC Board</div>
+        </div>
+        <div class="item">
+          <h3>10th (SSC)</h3>
+          <div class="sub">SSC Board</div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Certifications</h2>
+        <div class="item">
+          <h3>Digital Marketing with AI</h3>
+          <div class="sub">Currently learning</div>
+        </div>
+        <div class="item">
+          <h3>AI Tools Class</h3>
+          <div class="sub">Currently learning</div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Contact</h2>
+        <div class="contact-list">
+          <a href="mailto:sahilmajra967@gmail.com">sahilmajra967@gmail.com</a>
+          <a href="https://github.com/sahilmajra967-web" target="_blank" rel="noopener">github.com/sahilmajra967-web</a>
+          <span>Kaithal, Haryana, India</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <span>Sahil — Frontend Web Developer</span>
+    <span>Resume · 2026</span>
+  </footer>
+</main>
+
+<script>
+document.getElementById('printBtn').addEventListener('click', function () {
+  window.print();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Admin — Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Dark overlay shown behind the mobile sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-logo">A</span>
+      <span class="brand-name">Apex<span>Admin</span></span>
+      <!-- Close button (mobile only) -->
+      <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close menu">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-link active" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-link" data-page="users">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Users</span>
+      </a>
+      <a href="#" class="nav-link" data-page="products">
+        <svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>
+        <span>Products</span>
+      </a>
+      <a href="#" class="nav-link" data-page="orders">
+        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Orders</span>
+      </a>
+      <a href="#" class="nav-link" data-page="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout" id="logoutBtn">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+
+    <!-- ===== TOP NAVBAR ===== -->
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+
+      <div class="topbar-title">
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSubtitle">Welcome back, Admin</p>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Global search -->
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="globalSearch" placeholder="Search users...">
+        </label>
+
+        <!-- Notifications -->
+        <div class="notif">
+          <button class="icon-btn" id="notifBtn" aria-label="Notifications">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-badge">3</span>
+          </button>
+          <div class="notif-panel" id="notifPanel">
+            <h4>Notifications</h4>
+            <div class="notif-item"><i style="background:var(--green)"></i><div><b>New order received</b><small>2 minutes ago</small></div></div>
+            <div class="notif-item"><i style="background:var(--accent)"></i><div><b>New user registered</b><small>1 hour ago</small></div></div>
+            <div class="notif-item"><i style="background:var(--amber)"></i><div><b>Low stock warning</b><small>3 hours ago</small></div></div>
+          </div>
+        </div>
+
+        <!-- Theme toggle -->
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+
+        <!-- Admin profile -->
+        <div class="profile">
+          <div class="avatar" id="adminAvatar">A</div>
+          <div class="profile-info">
+            <strong id="adminName">Admin</strong>
+            <small>Super Admin</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== PAGE CONTENT ===== -->
+    <main class="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Users</div>
+              <div class="stat-value" data-stat="users">0</div>
+              <div class="stat-trend trend-up">
+                <svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+                12% this month
+              </div>
+            </div>
+            <div class="stat-icon blue">
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Sales</div>
+              <div class="stat-value" data-stat="sales">₹0</div>
+              <div class="stat-trend trend-up">
+                <svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+                8% this month
+              </div>
+            </div>
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Orders</div>
+              <div class="stat-value" data-stat="orders">0</div>
+              <div class="stat-trend trend-down">
+                <svg viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8"/><path d="M17 17h4v-4"/></svg>
+                3% this week
+              </div>
+            </div>
+            <div class="stat-icon amber">
+              <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Revenue</div>
+              <div class="stat-value" data-stat="revenue">₹0</div>
+              <div class="stat-trend trend-up">
+                <svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+                15% this month
+              </div>
+            </div>
+            <div class="stat-icon purple">
+              <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sales chart -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Sales Overview</h2>
+              <p>Revenue across the last 6 months</p>
+            </div>
+            <span class="chip">Live data</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="salesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent orders -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recent Orders</h2>
+              <p>Latest activity from your store</p>
+            </div>
+            <a href="#" class="btn ghost" data-page-jump="orders">View all</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Order</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th></tr>
+              </thead>
+              <tbody id="recentOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ USERS ============ -->
+      <section class="page" id="page-users">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Users</h2>
+              <p id="usersCount">Manage your users and their roles</p>
+            </div>
+            <div class="panel-actions">
+              <label class="search small">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" id="userSearch" placeholder="Search users...">
+              </label>
+              <button class="btn primary" id="addUserBtn">+ Add User</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Joined</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="usersInfo">No users</span>
+            <div class="pagination" id="usersPagination"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PRODUCTS ============ -->
+      <section class="page" id="page-products">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Products</h2>
+              <p id="productsCount">Manage your product catalog</p>
+            </div>
+            <div class="panel-actions">
+              <label class="search small">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" id="productSearch" placeholder="Search products...">
+              </label>
+              <button class="btn primary" id="addProductBtn">+ Add Product</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ORDERS ============ -->
+      <section class="page" id="page-orders">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Orders</h2>
+              <p id="ordersCount">Track and update customer orders</p>
+            </div>
+            <div class="panel-actions">
+              <label class="search small">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" id="orderSearch" placeholder="Search orders...">
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Product</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS ============ -->
+      <section class="page" id="page-settings">
+        <div class="settings-grid">
+          <!-- Profile settings -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Profile Settings</h2>
+                <p>Update your admin account details</p>
+              </div>
+            </div>
+            <form id="settingsForm" class="modal-body settings-form">
+              <div class="field">
+                <label for="settingName">Full name</label>
+                <input id="settingName" type="text" placeholder="Admin name" required>
+              </div>
+              <div class="field">
+                <label for="settingEmail">Email address</label>
+                <input id="settingEmail" type="email" placeholder="admin@apex.com" required>
+              </div>
+              <div class="field">
+                <label for="settingRole">Role</label>
+                <input id="settingRole" type="text" placeholder="Super Admin">
+              </div>
+              <button type="submit" class="btn primary">Save Changes</button>
+            </form>
+          </div>
+
+          <!-- Appearance + danger zone -->
+          <div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Appearance</h2>
+                  <p>Choose how the dashboard looks</p>
+                </div>
+              </div>
+              <div class="modal-body">
+                <div class="theme-box">
+                  <div>
+                    <strong>Dark mode</strong>
+                    <small>Switch between light and dark theme</small>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsTheme">
+                    <span></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Danger Zone</h2>
+                  <p>Reset all demo data</p>
+                </div>
+              </div>
+              <div class="modal-body">
+                <button class="btn danger" id="resetData">Reset all data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= USER MODAL ================= -->
+<div class="modal" id="userModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <div class="modal-head">
+      <h2 id="userModalTitle">Add User</h2>
+      <button class="icon-btn" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="userForm" class="modal-body">
+      <input type="hidden" id="userId">
+      <div class="field">
+        <label for="userName">Full name</label>
+        <input id="userName" type="text" placeholder="e.g. Aarav Sharma" required maxlength="60">
+      </div>
+      <div class="field">
+        <label for="userEmail">Email address</label>
+        <input id="userEmail" type="email" placeholder="name@example.com" required>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="userRole">Role</label>
+          <select id="userRole">
+            <option>Admin</option>
+            <option>Manager</option>
+            <option>Editor</option>
+            <option>Viewer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="userStatus">Status</label>
+          <select id="userStatus">
+            <option>Active</option>
+            <option>Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-close-modal>Cancel</button>
+        <button type="submit" class="btn primary">Save User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= PRODUCT MODAL ================= -->
+<div class="modal" id="productModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal-head">
+      <h2 id="productModalTitle">Add Product</h2>
+      <button class="icon-btn" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="productForm" class="modal-body">
+      <input type="hidden" id="productId">
+      <div class="field">
+        <label for="productName">Product name</label>
+        <input id="productName" type="text" placeholder="e.g. Wireless Headphones" required maxlength="60">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="productCategory">Category</label>
+          <input id="productCategory" type="text" placeholder="Electronics" required maxlength="40">
+        </div>
+        <div class="field">
+          <label for="productPrice">Price (₹)</label>
+          <input id="productPrice" type="number" min="0" step="1" placeholder="1999" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="productStock">Stock quantity</label>
+        <input id="productStock" type="number" min="0" step="1" placeholder="25" required>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-close-modal>Cancel</button>
+        <button type="submit" class="btn primary">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Chart.js (required by the user for the dashboard chart) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- Main JavaScript -->
+<script src="script.js"></script>
+</body>
+</html>
