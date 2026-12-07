@@ -1199,6 +1199,58 @@ h3 { font-size: 1rem; font-weight: 700; }
 .toast-info i { color: var(--primary); }
 
 /* ---------------------------------------------------------
+   Backup & restore
+   --------------------------------------------------------- */
+.backup-text {
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.storage-meter { margin-top: 6px; }
+
+.storage-meter .progress { height: 10px; }
+
+.storage-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.backup-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.backup-note i { color: var(--primary); margin-top: 2px; }
+
+.danger-card {
+  border-color: var(--danger-soft);
+  background: linear-gradient(180deg, var(--surface), var(--danger-soft));
+}
+
+.danger-card .card-head h2 i { color: var(--danger); }
+
+/* ---------------------------------------------------------
    Responsive
    --------------------------------------------------------- */
 @media (max-width: 1180px) {

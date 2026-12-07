@@ -48,6 +48,10 @@
         <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         <span>Orders</span>
       </a>
+      <a href="#" class="nav-link" data-page="blogs">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+        <span>Blog Agent</span>
+      </a>
       <a href="#" class="nav-link" data-page="settings">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
         <span>Settings</span>
@@ -317,6 +321,256 @@
               <tbody id="ordersBody"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- ============ BLOG AGENT ============ -->
+      <section class="page" id="page-blogs">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Blog Agent</h2>
+              <p id="blogsCount">Draft, check and publish your blogs</p>
+            </div>
+            <div class="panel-actions">
+              <label class="search small">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" id="blogSearch" placeholder="Search blogs...">
+              </label>
+              <button class="btn primary" id="addBlogBtn">+ New Blog</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th><th class="text-right">Actions</th></tr>
+              </thead>
+              <tbody id="blogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" id="blogEditorPanel" style="display:none; margin-top:18px;">
+          <div class="panel-head">
+            <div>
+              <h2 id="blogEditorTitle">New Blog</h2>
+              <p>Fill fields, run checklist, then publish. AI content always saves as Draft.</p>
+            </div>
+            <div class="panel-actions">
+              <span class="chip" id="blogStatusChip">Draft</span>
+              <button class="btn ghost" id="closeBlogEditor">Close</button>
+            </div>
+          </div>
+          <form id="blogForm" class="modal-body blog-form">
+            <input type="hidden" id="blogId">
+
+            <h3 class="blog-section-title">Part 1: Aap bharo (AI ko context)</h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="blogKeyword">1. Focus Keyword <small class="muted">(2-5 words)</small></label>
+                <input id="blogKeyword" type="text" placeholder="e.g. how to make portfolio website" maxlength="80">
+                <small class="field-hint" id="keywordHint">One keyword per blog. Think like a Google search.</small>
+              </div>
+              <div class="field">
+                <label for="blogAudience">3. Target Reader <small class="muted">(1 line)</small></label>
+                <input id="blogAudience" type="text" placeholder="Beginners who know basic HTML..." maxlength="140">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="blogLanguage">4. Language</label>
+                <select id="blogLanguage">
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Hinglish">Hinglish</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="blogCategory">10. Category <small class="muted">(exactly 1)</small></label>
+                <select id="blogCategory">
+                  <option value="">Select category</option>
+                  <option>Web Development</option>
+                  <option>AI</option>
+                  <option>Video Editing</option>
+                  <option>Digital Marketing</option>
+                  <option>Career</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="blogExperience">2. My Experience Notes <small class="muted">(3-5 points, real only)</small></label>
+              <textarea id="blogExperience" rows="4" placeholder="- My first portfolio took 3 days on plain HTML.&#10;- Adding a contact form got me my first freelance query."></textarea>
+              <small class="field-hint">AI will use these. Write only true things.</small>
+            </div>
+
+            <h3 class="blog-section-title">Part 2: AI bharega (aap check/edit karoge)</h3>
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogTitle">5. Title (H1) <small class="muted">(40-65 chars)</small></label><button type="button" class="btn ghost btn-xs" data-regen="title">Regenerate</button></div>
+              <input id="blogTitle" type="text" placeholder="How to Make a Portfolio Website That Gets You Noticed" maxlength="120">
+              <small class="field-hint"><span id="titleCount">0</span> chars. Include focus keyword. No clickbait.</small>
+            </div>
+
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogSlug">6. Slug <small class="muted">(3-6 words)</small></label><button type="button" class="btn ghost btn-xs" data-regen="slug">Regenerate</button></div>
+              <input id="blogSlug" type="text" placeholder="make-portfolio-website">
+              <small class="field-hint" id="slugHint">small letters, numbers, hyphens only. No spaces/caps. Never change after publish.</small>
+            </div>
+
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogMetaTitle">7. Meta Title <small class="muted">(max 60 chars)</small></label><button type="button" class="btn ghost btn-xs" data-regen="metaTitle">Regenerate</button></div>
+              <input id="blogMetaTitle" type="text" placeholder="How to Make a Portfolio Website | Your Name" maxlength="90">
+              <div class="char-counter"><div class="char-bar"><div class="char-bar-fill" id="metaTitleBar"></div></div><small id="metaTitleCount">0 / 60</small></div>
+            </div>
+
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogMetaDesc">8. Meta Description <small class="muted">(140-160 chars)</small></label><button type="button" class="btn ghost btn-xs" data-regen="metaDesc">Regenerate</button></div>
+              <textarea id="blogMetaDesc" rows="3" placeholder="What the reader will get..." maxlength="220"></textarea>
+              <div class="char-counter"><div class="char-bar"><div class="char-bar-fill" id="metaDescBar"></div></div><small id="metaDescCount">0 / 160</small></div>
+            </div>
+
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogExcerpt">9. Excerpt / Short Summary <small class="muted">(max 200 chars)</small></label><button type="button" class="btn ghost btn-xs" data-regen="excerpt">Regenerate</button></div>
+              <textarea id="blogExcerpt" rows="2" placeholder="1-2 line summary for blog card..." maxlength="260"></textarea>
+              <small class="field-hint"><span id="excerptCount">0</span> / 200</small>
+            </div>
+
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogTags">11. Tags <small class="muted">(3-6 tags, comma separated)</small></label><button type="button" class="btn ghost btn-xs" data-regen="tags">Regenerate</button></div>
+              <input id="blogTags" type="text" placeholder="portfolio, html, css, career">
+              <small class="field-hint" id="tagsHint">Small letters, 1-3 words each.</small>
+            </div>
+
+            <div class="field">
+              <label>12. Cover Image <small class="muted">(sirf link save hoga, image DB me nahi)</small></label>
+              <div class="img-mode-row">
+                <label class="radio-pill"><input type="radio" name="coverMode" value="upload" checked> Upload from computer</label>
+                <label class="radio-pill"><input type="radio" name="coverMode" value="link"> Paste image link</label>
+              </div>
+              <div id="coverUploadWrap" class="cover-wrap">
+                <input id="blogCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
+                <small class="field-hint">JPG/PNG/WEBP. Auto-compress under 300 KB. Sirf URL save hoga.</small>
+              </div>
+              <div id="coverLinkWrap" class="cover-wrap" style="display:none;">
+                <input id="blogCoverUrl" type="url" placeholder="https://... (image address)">
+                <small class="field-hint">Direct image link (https://). Preview niche dikhega.</small>
+              </div>
+              <div class="cover-preview-row">
+                <img id="coverPreview" class="cover-preview" alt="Cover preview" style="display:none;">
+                <div class="cover-meta">
+                  <small id="coverMeta" class="muted">No image selected.</small>
+                  <button type="button" class="btn ghost btn-xs" id="clearCoverBtn">Remove image</button>
+                </div>
+              </div>
+              <input type="hidden" id="blogCoverData">
+            </div>
+
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogCoverAlt">13. Image Alt Text <small class="muted">(5-15 words)</small></label><button type="button" class="btn ghost btn-xs" data-regen="alt">Regenerate</button></div>
+              <input id="blogCoverAlt" type="text" placeholder="Laptop screen showing a dark-theme portfolio homepage">
+            </div>
+
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogContent">14. Blog Content <small class="muted">(800-1500 words)</small></label><button type="button" class="btn ghost btn-xs" data-regen="content">Regenerate Draft</button></div>
+              <div class="outline-box">
+                <div class="ai-field-head"><strong>15. Headings Outline (H2/H3)</strong><button type="button" class="btn ghost btn-xs" data-regen="outline">Generate Outline</button></div>
+                <textarea id="blogOutline" rows="5" placeholder="H2: ...&#10;  H3: ...&#10;H2: ..."></textarea>
+                <small class="field-hint">Pehle outline approve karo, phir content likho. Sirf 1 H1 (title). H2→H3 order.</small>
+              </div>
+              <textarea id="blogContent" rows="14" placeholder="Write full blog here... (short intro with keyword, short paragraphs, bullets, your experience in 2 places, conclusion)"></textarea>
+              <small class="field-hint"><span id="wordCount">0</span> words (target 800-1500).</small>
+            </div>
+
+            <div class="field ai-field">
+              <div class="ai-field-head"><label for="blogFaqs">16. FAQs <small class="muted">(3-5 Q&A)</small></label><button type="button" class="btn ghost btn-xs" data-regen="faqs">Regenerate</button></div>
+              <textarea id="blogFaqs" rows="6" placeholder="Q: Do I need coding to make a portfolio website?&#10;A: Basic HTML and CSS are enough...&#10;&#10;Q: ...&#10;A: ..."></textarea>
+              <small class="field-hint">Real questions. Answers 2-4 lines, matching the blog.</small>
+            </div>
+
+            <div class="grid-2">
+              <div class="field ai-field">
+                <div class="ai-field-head"><label for="blogInternalLinks">17. Internal Links <small class="muted">(2-3)</small></label><button type="button" class="btn ghost btn-xs" data-regen="links">Suggest</button></div>
+                <textarea id="blogInternalLinks" rows="4" placeholder="One per line: /blog/slug | Anchor text"></textarea>
+                <small class="field-hint">Only your real published blog links. Never invent links.</small>
+              </div>
+              <div class="field ai-field">
+                <div class="ai-field-head"><label for="blogFacts">18. Facts to Check <small class="muted">(sab numbers/facts)</small></label><button type="button" class="btn ghost btn-xs" data-regen="facts">Extract Facts</button></div>
+                <textarea id="blogFacts" rows="4" placeholder="- [ ] 1200 x 630 px cover size&#10;- [ ] ..."></textarea>
+                <small class="field-hint">Har number/naam/date yahan list karo. Galat ho to fix/delete.</small>
+              </div>
+            </div>
+
+            <h3 class="blog-section-title">Part 3: Publish controls (Auto + Manual)</h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="blogStatus">19. Status</label>
+                <select id="blogStatus">
+                  <option value="Draft">Draft</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Published">Published</option>
+                </select>
+                <small class="field-hint">AI hamesha Draft save karega. AI khud publish nahi karega.</small>
+              </div>
+              <div class="field">
+                <label for="blogSchedule">Schedule (agar Scheduled)</label>
+                <input id="blogSchedule" type="datetime-local">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="blogAuthor">22. Author Name (auto)</label>
+                <input id="blogAuthor" type="text" placeholder="Admin" readonly>
+              </div>
+              <div class="field">
+                <label for="blogCanonical">25. Canonical URL (auto)</label>
+                <input id="blogCanonical" type="text" placeholder="auto from slug" readonly>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>23. Publish / Updated Date (auto)</label>
+                <div class="auto-pair"><span id="blogPublishDate" class="muted">—</span> <span class="muted">/</span> <span id="blogUpdatedDate" class="muted">—</span></div>
+              </div>
+              <div class="field">
+                <label>24. Reading Time (auto)</label>
+                <div id="blogReadingTime" class="muted">0 min read</div>
+              </div>
+            </div>
+            <div class="field">
+              <label class="check-row"><input type="checkbox" id="blogNoIndex"> 21. Hide from Google (noindex) — default OFF</label>
+            </div>
+
+            <h3 class="blog-section-title">Part 4: SEO Checklist (Publish se pehle)</h3>
+            <div class="seo-panel">
+              <div class="seo-score"><span id="seoScoreNum">0/14</span> passed</div>
+              <ul class="seo-list" id="seoChecklist">
+                <li data-check="kw"><span class="seo-dot"></span>Focus keyword title, slug, first 2-3 lines, one H2, meta description me hai</li>
+                <li data-check="mt"><span class="seo-dot"></span>Meta title 60 chars ya kam</li>
+                <li data-check="md"><span class="seo-dot"></span>Meta description 140-160 chars</li>
+                <li data-check="slug"><span class="seo-dot"></span>Slug short, small letters/hyphens, unique</li>
+                <li data-check="words"><span class="seo-dot"></span>Blog kam se kam 800 words</li>
+                <li data-check="h1"><span class="seo-dot"></span>Sirf 1 H1 (title). Headings H2 → H3</li>
+                <li data-check="img"><span class="seo-dot"></span>Cover image + har image ka alt text</li>
+                <li data-check="links"><span class="seo-dot"></span>2-3 internal links, sab open hon</li>
+                <li data-check="faqs"><span class="seo-dot"></span>3-5 FAQs added</li>
+                <li data-check="exp"><span class="seo-dot"></span>Mera experience blog me hai (real)</li>
+                <li data-check="facts"><span class="seo-dot"></span>"Facts to Check" ke items check kiye</li>
+                <li data-check="read"><span class="seo-dot"></span>Poora blog ek baar padha, koi ajeeb line nahi</li>
+                <li data-check="rights"><span class="seo-dot"></span>Image meri hai ya free site se</li>
+                <li data-check="tick"><span class="seo-dot"></span>"Facts Checked" box ticked</li>
+              </ul>
+            </div>
+            <div class="field">
+              <label class="check-row facts-guard"><input type="checkbox" id="blogFactsChecked"> 20. <strong>Facts Checked</strong> — maine saare facts check kar liye hain (is ke bina Publish lock rahega)</label>
+            </div>
+
+            <div class="modal-foot blog-actions">
+              <button type="button" class="btn ghost" id="saveDraftBtn">Save Draft</button>
+              <button type="button" class="btn ghost" id="previewBlogBtn">Preview</button>
+              <button type="submit" class="btn primary" id="publishBlogBtn" disabled>Publish (locked)</button>
+            </div>
+            <small class="field-hint" id="publishHint">Publish unlock karne ke liye "Facts Checked" tick karo aur zaroori fields bharo.</small>
+          </form>
         </div>
       </section>
 

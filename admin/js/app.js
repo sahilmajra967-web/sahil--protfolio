@@ -75,6 +75,12 @@
       },
       projects: [
         {
+          id: 'prj_weather', title: 'Weather App',
+          description: 'A simple weather app that shows live weather using HTML, CSS, JavaScript and a free weather API.',
+          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: '#', githubLink: '',
+          category: 'Web', featured: true, thumb: 'WEATHER APP'
+        },
+        {
           id: 'prj_gym', title: 'Gym Website',
           description: 'A responsive gym website built with HTML, CSS and JavaScript.',
           image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: '#', githubLink: '',
@@ -701,6 +707,7 @@
     services: { title: 'Services', subtitle: 'What you offer to clients', render: renderServices },
     testimonials: { title: 'Testimonials', subtitle: 'Reviews and kind words', render: renderTestimonials },
     messages: { title: 'Messages', subtitle: 'Enquiries from your contact form', render: renderMessages },
+    backup: { title: 'Backup & Restore', subtitle: 'Export, restore or reset your portfolio data', render: renderBackup },
     settings: { title: 'Settings', subtitle: 'Contact, social links, SEO and security', render: renderSettings }
   };
 
@@ -881,6 +888,7 @@
             <button class="quick-action" data-goto="hero"><i class="fa-solid fa-user-astronaut"></i><span>Edit hero</span></button>
             <button class="quick-action" data-goto="projects"><i class="fa-solid fa-plus"></i><span>Add project</span></button>
             <button class="quick-action" data-goto="messages"><i class="fa-solid fa-envelope"></i><span>Read messages</span></button>
+            <button class="quick-action" data-goto="backup"><i class="fa-solid fa-database"></i><span>Backup data</span></button>
             <button class="quick-action" data-goto="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
           </div>
         </section>
@@ -1731,7 +1739,199 @@
   }
 
   /* ---------------------------------------------------------
-     16. Boot
+     16. Backup & Restore
+     --------------------------------------------------------- */
+  const BACKUP_APP = 'sahil-portfolio';
+  const BACKUP_VERSION = 1;
+  const STORAGE_LIMIT = 5 * 1024 * 1024;
+
+  function formatBytes(bytes) {
+    const value = Number(bytes) || 0;
+    if (value < 1024) return value + ' B';
+    if (value < 1024 * 1024) return (value / 1024).toFixed(1) + ' KB';
+    return (value / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function storageUsage() {
+    let bytes = 0;
+    [KEYS.data, KEYS.messages].forEach((key) => {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) bytes += new Blob([raw]).size;
+      } catch (e) { /* ignore */ }
+    });
+    return bytes;
+  }
+
+  function collectBackup() {
+    return {
+      app: BACKUP_APP,
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      data: state.data,
+      messages: state.messages
+    };
+  }
+
+  function backupFilename() {
+    const now = new Date();
+    const stamp = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0')
+    ].join('-');
+    return 'portfolio-backup-' + stamp + '.json';
+  }
+
+  function exportBackup() {
+    exportJSON(backupFilename(), collectBackup());
+  }
+
+  function restoreBackup(payload) {
+    if (!payload || typeof payload !== 'object') {
+      return toast('This file does not look like a portfolio backup.', 'error');
+    }
+
+    let data = null;
+    let messages = null;
+
+    if (payload.data && typeof payload.data === 'object') data = payload.data;
+    else if (Array.isArray(payload.projects) || payload.hero || payload.settings) data = payload;
+
+    if (Array.isArray(payload.messages)) messages = payload.messages;
+    else if (Array.isArray(payload) && payload.some((item) => item && typeof item === 'object' && 'message' in item)) {
+      messages = payload;
+    }
+
+    if (!data && !messages) {
+      return toast('No portfolio data found in this file.', 'error');
+    }
+
+    if (!window.confirm('Restore this backup? Your current content will be replaced.')) return;
+
+    if (data) state.data = normalizeData(data);
+    if (messages) {
+      state.messages = messages
+        .filter((item) => item && typeof item === 'object')
+        .map(normalizeMessage);
+    }
+
+    saveData();
+    saveMessages();
+    updateUnreadBadge();
+    toast('Backup restored successfully.');
+    render();
+  }
+
+  function importBackup() {
+    pickFile('.json,application/json', (text) => {
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (e) {
+        return toast('That backup file is not valid JSON.', 'error');
+      }
+      restoreBackup(parsed);
+    });
+  }
+
+  function resetAllData() {
+    if (!window.confirm('Reset ALL portfolio data to the default sample content?')) return;
+    if (!window.confirm('This cannot be undone. Really reset everything?')) return;
+
+    state.data = defaultData();
+    state.messages = [];
+    saveData();
+    saveMessages();
+    try { localStorage.removeItem(KEYS.visitors); } catch (e) { /* ignore */ }
+    updateUnreadBadge();
+    toast('All data reset to defaults.', 'info');
+    render();
+  }
+
+  function renderBackup(view) {
+    const data = state.data;
+    const messages = state.messages;
+    const used = storageUsage();
+    const percent = Math.min(100, Math.round((used / STORAGE_LIMIT) * 100));
+    const totalItems = data.projects.length + data.skills.length + data.timeline.length +
+      data.services.length + data.testimonials.length;
+
+    const stats = [
+      { label: 'Total items', value: totalItems, icon: 'fa-database', tone: 'violet', sub: data.projects.length + ' projects · ' + data.skills.length + ' skills' },
+      { label: 'Messages', value: messages.length, icon: 'fa-envelope', tone: 'teal', sub: messages.filter((m) => !m.read).length + ' unread' },
+      { label: 'Backup size', value: formatBytes(new Blob([JSON.stringify(collectBackup())]).size), icon: 'fa-file-arrow-down', tone: 'amber', sub: 'Data + messages' },
+      { label: 'Storage used', value: percent + '%', icon: 'fa-hard-drive', tone: 'rose', sub: formatBytes(used) + ' of ~5 MB' }
+    ];
+
+    view.innerHTML = `
+      <div class="stat-grid">
+        ${stats.map((stat) => `
+          <article class="stat-card tone-${stat.tone}">
+            <div class="stat-icon"><i class="fa-solid ${stat.icon}"></i></div>
+            <div class="stat-info">
+              <span>${esc(stat.label)}</span>
+              <strong>${esc(stat.value)}</strong>
+              <small>${esc(stat.sub)}</small>
+            </div>
+          </article>`).join('')}
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <div><h2><i class="fa-solid fa-file-arrow-down"></i> Export backup</h2><p>Download everything as one JSON file</p></div>
+          </div>
+          <p class="backup-text">Your projects, skills, timeline, services, testimonials, settings and messages are saved in a single file. Keep it safe to restore this exact content later or move it to another browser.</p>
+          <div class="backup-actions">
+            <button class="btn btn-primary" id="exportBackup"><i class="fa-solid fa-download"></i> Download backup</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div><h2><i class="fa-solid fa-upload"></i> Restore backup</h2><p>Bring back content from a backup file</p></div>
+          </div>
+          <p class="backup-text">Choose a backup JSON file. Restoring replaces your current portfolio content with the file's content. You will be asked to confirm before anything changes.</p>
+          <div class="backup-actions">
+            <button class="btn btn-ghost" id="importBackup"><i class="fa-solid fa-file-import"></i> Choose backup file</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2><i class="fa-solid fa-hard-drive"></i> Browser storage</h2><p>Everything is stored locally in your browser</p></div>
+          <span class="badge badge-soft">${percent}% used</span>
+        </div>
+        <div class="storage-meter">
+          <div class="progress"><span style="width:${percent}%"></span></div>
+          <div class="storage-legend">
+            <span>${formatBytes(used)} used</span>
+            <span>${formatBytes(Math.max(0, STORAGE_LIMIT - used))} free</span>
+          </div>
+        </div>
+        <p class="backup-note"><i class="fa-solid fa-circle-info"></i> Large base64 images can use a lot of space. If saving fails, remove or shrink some photos, or export a backup and reset.</p>
+      </section>
+
+      <section class="card danger-card">
+        <div class="card-head">
+          <div><h2><i class="fa-solid fa-triangle-exclamation"></i> Danger zone</h2><p>Destructive actions — take a backup first</p></div>
+        </div>
+        <p class="backup-text">Reset all content to the original sample data. This clears every project, skill, timeline entry, service, testimonial, message and custom setting.</p>
+        <div class="backup-actions">
+          <button class="btn btn-danger-soft" id="resetAll"><i class="fa-solid fa-rotate-left"></i> Reset all data</button>
+        </div>
+      </section>
+    `;
+
+    $('#exportBackup', view).addEventListener('click', exportBackup);
+    $('#importBackup', view).addEventListener('click', importBackup);
+    $('#resetAll', view).addEventListener('click', resetAllData);
+  }
+
+  /* ---------------------------------------------------------
+     17. Boot
      --------------------------------------------------------- */
   function init() {
     // Theme
