@@ -61,12 +61,16 @@
      --------------------------------------------------------- */
   function applyHero() {
     var hero = (data && data.hero) || {};
+    var heroName = (hero.name && hero.name.trim().toLowerCase() === 'sahil') ? 'SAHIL MAJRA' : (hero.name || '');
+
+    var helloEl = $('.hero .hello');
+    if (helloEl && heroName) helloEl.textContent = 'I am ' + heroName;
 
     var nameEl = $('.hero .l h1');
-    if (nameEl && hero.name) nameEl.textContent = hero.name;
+    if (nameEl && heroName) nameEl.textContent = heroName;
 
     var brand = $('header > a');
-    if (brand && hero.name) brand.textContent = hero.name;
+    if (brand && heroName) brand.textContent = heroName;
 
     var titleEl = $('.hero .r .cr');
     if (titleEl && hero.title) titleEl.textContent = hero.title;
@@ -181,6 +185,24 @@
           '</div>';
       }).join('');
     });
+  }
+
+  /* ---------------------------------------------------------
+     Blogs
+     --------------------------------------------------------- */
+  function applyBlogs() {
+    var container = document.querySelector('#blogs .ai');
+    if (!container || !data || !Array.isArray(data.blogs)) return;
+
+    container.innerHTML = data.blogs.map(function (item) {
+      var body = String(item.body || '').replace(/\n/g, '&#10;');
+      return '<div data-body="' + esc(body) + '">' +
+        '<small class="pu">' + esc(item.category || 'Blog') + '</small>' +
+        '<h3 style="margin-top:8px">' + esc(item.title) + '</h3>' +
+        '<p>' + esc(item.excerpt || '') + '</p>' +
+        '<button class="rm" type="button">Read more ↗</button>' +
+        '</div>';
+    }).join('');
   }
 
   /* ---------------------------------------------------------
@@ -366,6 +388,7 @@
       applySkills();
       applyTimeline();
       applyServices();
+      applyBlogs();
       applyContact();
       applySeo();
       applyChatbotLogo();

@@ -182,6 +182,32 @@
           review: 'He is always learning something new and loves experimenting with design and code.'
         }
       ],
+      blogs: [
+        {
+          id: 'bl1', category: 'AI Tools', title: 'AI Tools I Learned in Class',
+          excerpt: 'A simple guide to the AI tools I explored for chat, video, music and voice.',
+          body: 'In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.\n\nWhat I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.\n\nMy tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.',
+          image: ''
+        },
+        {
+          id: 'bl2', category: 'Web', title: 'Building a Gym Website with OpenCode',
+          excerpt: 'How I built a gym website with HTML, CSS and JavaScript inside VS Code.',
+          body: 'I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.\n\nI started with a simple layout and then improved the design step by step, checking the result in the browser after every change.\n\nThe biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.',
+          image: ''
+        },
+        {
+          id: 'bl3', category: 'Game', title: 'Making Turbo Race on ai.studio',
+          excerpt: 'My experience creating a bike and car racing game using Google AI Studio.',
+          body: 'Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.\n\nYou can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.\n\nMaking a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.',
+          image: ''
+        },
+        {
+          id: 'bl4', category: 'Portfolio', title: 'How I Made This Portfolio with AI',
+          excerpt: 'From a reference video to a full website with its own admin panel.',
+          body: 'I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.\n\nAfter that I kept adding sections one by one: projects, education, AI tools, blogs and even an admin panel so I can edit the content myself.\n\nThe lesson: start with a clear reference, then improve in small steps.',
+          image: ''
+        }
+      ],
       settings: {
         email: 'sahilmajra967@gmail.com',
         phone: '',
@@ -199,6 +225,18 @@
     };
   }
 
+  function normalizeBlog(blog, index) {
+    const b = blog && typeof blog === 'object' ? blog : {};
+    return {
+      id: String(b.id || ('bl_' + index + '_' + Date.now())),
+      category: String(b.category || 'Blog').trim(),
+      title: String(b.title || 'Untitled blog').trim(),
+      excerpt: String(b.excerpt || '').trim(),
+      body: String(b.body || '').trim(),
+      image: String(b.image || '')
+    };
+  }
+
   function normalizeData(raw) {
     const base = defaultData();
     if (!raw || typeof raw !== 'object') return base;
@@ -207,7 +245,7 @@
     data.hero = Object.assign({}, base.hero, raw.hero || {});
     data.settings = Object.assign({}, base.settings, raw.settings || {});
 
-    ['projects', 'skills', 'timeline', 'services', 'testimonials'].forEach((key) => {
+    ['projects', 'skills', 'timeline', 'services', 'testimonials', 'blogs'].forEach((key) => {
       if (!Array.isArray(data[key])) data[key] = base[key];
       data[key] = data[key]
         .filter((item) => item && typeof item === 'object')
@@ -225,6 +263,7 @@
       if (!Array.isArray(p.tech)) p.tech = [];
       p.featured = !!p.featured;
     });
+    data.blogs = data.blogs.map(normalizeBlog);
 
     data.skills.forEach((s) => {
       s.level = Math.max(0, Math.min(100, Number(s.level) || 0));
@@ -706,6 +745,7 @@
     timeline: { title: 'Experience / Education', subtitle: 'Keep your journey up to date', render: renderTimeline },
     services: { title: 'Services', subtitle: 'What you offer to clients', render: renderServices },
     testimonials: { title: 'Testimonials', subtitle: 'Reviews and kind words', render: renderTestimonials },
+    blogs: { title: 'Blogs', subtitle: 'Write and manage your blog posts', render: renderBlogs },
     messages: { title: 'Messages', subtitle: 'Enquiries from your contact form', render: renderMessages },
     backup: { title: 'Backup & Restore', subtitle: 'Export, restore or reset your portfolio data', render: renderBackup },
     settings: { title: 'Settings', subtitle: 'Contact, social links, SEO and security', render: renderSettings }
@@ -1545,6 +1585,106 @@
       toast(isNew ? 'Testimonial added.' : 'Testimonial updated.');
       render();
     }, isNew ? 'Add testimonial' : 'Save changes');
+  }
+
+  /* ---------------------------------------------------------
+     13b. Blogs
+     --------------------------------------------------------- */
+  function renderBlogs(view) {
+    const blogs = state.data.blogs;
+
+    const cards = blogs.length ? blogs.map((item, index) => `
+      <article class="project-card">
+        <div class="project-media ${item.image ? 'has-image' : 'media-' + (index % 5)}"
+             ${item.image ? `style="background-image:url('${String(item.image).replace(/'/g, '%27')}')"` : ''}>
+          ${item.image ? '' : `<span class="project-media-text">${esc(item.category || 'BLOG')}</span>`}
+        </div>
+        <div class="project-body">
+          <div class="project-top">
+            <span class="badge">${esc(item.category || 'Blog')}</span>
+            <div class="row-actions">
+              <button class="icon-btn sm" data-edit-blog="${esc(item.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button class="icon-btn sm danger" data-delete-blog="${esc(item.id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+          <h3>${esc(item.title)}</h3>
+          <p>${esc(item.excerpt || 'No excerpt yet.')}</p>
+        </div>
+      </article>`).join('') : emptyState('fa-newspaper', 'No blogs yet', 'Click “Add blog” to publish your first post.');
+
+    view.innerHTML = `
+      <div class="page-actions">
+        <div class="page-actions-left">
+          <span class="count-pill">${blogs.length} blog${blogs.length === 1 ? '' : 's'}</span>
+        </div>
+        <div class="page-actions-right">
+          <button class="btn btn-primary btn-sm" id="addBlog"><i class="fa-solid fa-plus"></i> Add blog</button>
+        </div>
+      </div>
+      <div class="project-grid">${cards}</div>
+    `;
+
+    $('#addBlog', view).addEventListener('click', () => openBlogModal(null));
+
+    view.querySelectorAll('[data-edit-blog]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const item = state.data.blogs.find((b) => b.id === button.dataset.editBlog);
+        if (item) openBlogModal(item);
+      });
+    });
+    view.querySelectorAll('[data-delete-blog]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const item = state.data.blogs.find((b) => b.id === button.dataset.deleteBlog);
+        if (!item) return;
+        if (!window.confirm(`Delete blog “${item.title}”? This cannot be undone.`)) return;
+        state.data.blogs = state.data.blogs.filter((b) => b.id !== item.id);
+        saveData();
+        toast('Blog deleted.', 'info');
+        render();
+      });
+    });
+  }
+
+  function openBlogModal(blog) {
+    const isNew = !blog;
+    const item = blog || { category: '', title: '', excerpt: '', body: '', image: '' };
+
+    const body = `
+      <div class="grid-2 tight">
+        ${field({ name: 'category', label: 'Category', value: item.category, placeholder: 'AI Tools, Web, Game…' })}
+        ${field({ name: 'title', label: 'Title', value: item.title, required: true, placeholder: 'My blog title' })}
+      </div>
+      ${field({ name: 'excerpt', label: 'Short summary (card text)', type: 'textarea', value: item.excerpt, rows: 2, required: true, full: true, placeholder: '1-2 line summary shown on the blog card.' })}
+      ${field({ name: 'body', label: 'Full blog content', type: 'textarea', value: item.body, rows: 8, required: true, full: true, placeholder: 'Write the full blog. Use a blank line for a new paragraph.' })}
+      ${imageField('image', 'Cover image (optional)', item.image)}
+    `;
+
+    openModal(isNew ? 'Add Blog' : 'Edit Blog', body, (form) => {
+      const values = formValues(form);
+      const errors = {};
+      if (!values.title.trim()) errors.title = 'Title is required.';
+      if (!values.excerpt.trim()) errors.excerpt = 'Short summary is required.';
+      if (!values.body.trim()) errors.body = 'Blog content is required.';
+      if (Object.keys(errors).length) return showErrors(form, errors);
+
+      const saved = {
+        id: item.id || uid('bl'),
+        category: values.category.trim() || 'Blog',
+        title: values.title.trim(),
+        excerpt: values.excerpt.trim(),
+        body: values.body.trim(),
+        image: values.image
+      };
+
+      const index = state.data.blogs.findIndex((b) => b.id === saved.id);
+      if (index > -1) state.data.blogs[index] = saved;
+      else state.data.blogs.unshift(saved);
+
+      saveData();
+      closeModal();
+      toast(isNew ? 'Blog added.' : 'Blog updated.');
+      render();
+    }, isNew ? 'Add blog' : 'Save changes');
   }
 
   /* ---------------------------------------------------------
