@@ -34,17 +34,24 @@ nav a{transition:color .3s}nav a.on,nav a:hover{color:var(--pu)}
 /* hero */
 #home{align-items:center}
 #home::before{content:"";position:absolute;left:-120px;top:-120px;width:360px;height:360px;background:radial-gradient(circle,#6a4be0aa,transparent 65%)}
-.hero{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw;width:100%;max-width:1200px;margin-top:20px}
+#home::after{content:"";position:absolute;right:-100px;bottom:-100px;width:300px;height:300px;background:radial-gradient(circle,#8b6cf766,transparent 60%);animation:float 8s ease-in-out infinite}
+.hero{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw;width:100%;max-width:1200px;margin-top:20px;position:relative;z-index:1}
 .hero .l{justify-self:end;text-align:left}.hero .r{justify-self:start}
-.hello{color:var(--pu);font-weight:700;font-size:clamp(1.8rem,3.6vw,2.9rem);margin-bottom:6px;line-height:1.1}
+.hello{color:var(--pu);font-weight:700;font-size:clamp(1.8rem,3.6vw,2.9rem);margin-bottom:6px;line-height:1.1;background:linear-gradient(90deg,#8b6cf7,#a48cff,#7a5cf0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 100%;animation:gradientShift 3s ease-in-out infinite}
 .hero h1{font-size:clamp(1.8rem,3.6vw,2.9rem)}
 .r .cr{color:var(--pu);font-weight:500;font-size:1.05rem;margin-bottom:6px}
 .r h1 .fe{display:block;color:var(--pu);background:linear-gradient(90deg,#7a5cf0,#a48cff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .r h1 #tw{display:inline-block;min-height:1.1em;white-space:nowrap}
 .r h1 #tw::after{content:"";display:inline-block;width:3px;height:.9em;background:#fff;margin-left:4px;vertical-align:-.08em;animation:bl .8s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
-.ph{position:relative;width:clamp(240px,34vw,440px);aspect-ratio:1;border-radius:50%;box-shadow:0 30px 120px 10px #6a4be0cc,0 0 60px #6a4be066;animation:in 1.4s ease both}
-.ph img{width:100%;height:100%;display:block;border-radius:50%}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,20px)}}
+.ph{position:relative;width:clamp(240px,34vw,440px);aspect-ratio:1;border-radius:50%;animation:in 1.4s ease both, float 6s ease-in-out infinite}
+.ph::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,#8b6cf7,#7a5cf0,#5b3fd6,#8b6cf7);opacity:.6;filter:blur(20px);animation:spin 10s linear infinite;z-index:-1}
+.ph::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #8b6cf744;animation:pulse 3s ease-in-out infinite}
+.ph img{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 30px 120px 10px #6a4be0cc,0 0 60px #6a4be066,inset 0 0 40px #8b6cf744}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.02);opacity:.8}}
 @keyframes in{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
 .fade{animation:fd 1.6s ease both}
 .fade.d2{animation-delay:.5s}
@@ -127,6 +134,8 @@ footer{text-align:center;font-size:.75rem;color:var(--mut);line-height:1.8;paddi
 .rv{opacity:0;transform:translateY(26px);transition:1s}.rv.on{opacity:1;transform:none}
 .ai{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;max-width:960px;margin:0 auto;width:100%}
 .ai div{border-radius:28px;padding:26px 22px;background:linear-gradient(180deg,#0e0b20 35%,#3a2890);border:1px solid #ffffff14;transition:.4s}
+.ai .cover{width:100%;height:160px;border-radius:20px;background:#1a1240;border:1px solid #ffffff14;display:grid;place-items:center;color:var(--mut);font-size:.8rem;margin-bottom:14px;overflow:hidden;position:relative}
+.ai .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .ai div:hover{transform:translateY(-6px);box-shadow:0 20px 50px #6a4be066}
 .ai h3{font-size:1.1rem;margin-bottom:8px}.ai p{color:var(--mut);font-size:.75rem;line-height:1.5}
 #blogs,#skills,#certs{min-height:auto}
@@ -204,7 +213,7 @@ body::after{content:"";position:fixed;top:0;left:0;height:3px;width:calc(var(--p
 </style>
 </head>
 <body>
-<header><a href="#home">SAHIL MAJRA</a><nav><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#certs">Profiles</a><a href="#blogs">Blogs</a><a href="#contact">Contact</a></nav></header>
+<header><a href="#home">SAHIL <span class="pu">MAJRA</span></a><nav><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#certs">Profiles</a><a href="#blogs">Blogs</a><a href="#contact">Contact</a></nav></header>
 
 <section id="home">
  <div class="hero">
@@ -280,10 +289,10 @@ body::after{content:"";position:fixed;top:0;left:0;height:3px;width:calc(var(--p
 <section id="blogs">
  <h2 class="ttl rv">My<span>Blogs</span></h2>
  <div class="ai rv" style="max-width:960px">
-  <div data-body="In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.&#10;&#10;What I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.&#10;&#10;My tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew."><small class="pu">AI Tools</small><h3 style="margin-top:8px">AI Tools I Learned in Class</h3><p>A simple guide to the AI tools I explored for chat, video, music and voice.</p><button class="rm" type="button">Read more ↗</button></div>
-  <div data-body="I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.&#10;&#10;I started with a simple layout and then improved the design step by step, checking the result in the browser after every change.&#10;&#10;The biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix."><small class="pu">Web</small><h3 style="margin-top:8px">Building a Gym Website with OpenCode</h3><p>How I built a gym website with HTML, CSS and JavaScript inside VS Code.</p><button class="rm" type="button">Read more ↗</button></div>
-  <div data-body="Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.&#10;&#10;You can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.&#10;&#10;Making a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look."><small class="pu">Game</small><h3 style="margin-top:8px">Making Turbo Race on ai.studio</h3><p>My experience creating a bike and car racing game using Google AI Studio.</p><button class="rm" type="button">Read more ↗</button></div>
-  <div data-body="I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.&#10;&#10;After that I kept adding sections one by one: projects, education, AI tools, blogs and even an admin panel so I can edit the content myself.&#10;&#10;The lesson: start with a clear reference, then improve in small steps."><small class="pu">Portfolio</small><h3 style="margin-top:8px">How I Made This Portfolio with AI</h3><p>From a reference video to a full website with its own admin panel.</p><button class="rm" type="button">Read more ↗</button></div>
+  <div data-body="In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.&#10;&#10;What I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.&#10;&#10;My tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew."><small class="pu">AI Tools</small><h3 style="margin-top:8px">AI Tools I Learned in Class</h3><p>A simple guide to the AI tools I explored for chat, video, music and voice.</p><a href="post.html?id=bl1" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a></div>
+  <div data-body="I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.&#10;&#10;I started with a simple layout and then improved the design step by step, checking the result in the browser after every change.&#10;&#10;The biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix."><small class="pu">Web</small><h3 style="margin-top:8px">Building a Gym Website with OpenCode</h3><p>How I built a gym website with HTML, CSS and JavaScript inside VS Code.</p><a href="post.html?id=bl2" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a></div>
+  <div data-body="Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.&#10;&#10;You can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.&#10;&#10;Making a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look."><small class="pu">Game</small><h3 style="margin-top:8px">Making Turbo Race on ai.studio</h3><p>My experience creating a bike and car racing game using Google AI Studio.</p><a href="post.html?id=bl3" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a></div>
+  <div data-body="I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.&#10;&#10;After that I kept adding sections one by one: projects, education, AI tools, blogs and even an admin panel so I can edit the content myself.&#10;&#10;The lesson: start with a clear reference, then improve in small steps."><small class="pu">Portfolio</small><h3 style="margin-top:8px">How I Made This Portfolio with AI</h3><p>From a reference video to a full website with its own admin panel.</p><a href="post.html?id=bl4" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a></div>
  </div>
 </section>
 

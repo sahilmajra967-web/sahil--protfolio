@@ -1,0 +1,32 @@
+[
+  {
+    "id": "bl_sample_1",
+    "slug": "ai-tools-i-learned-in-class",
+    "title": "AI Tools I Learned in Class",
+    "category": "AI Tools",
+    "excerpt": "A simple guide to the AI tools I explored for chat, video, music and voice.",
+    "content": "<h2>Introduction</h2><p>In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.</p><h2>What I Like Most</h2><p>What I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.</p><h2>My Tip for Beginners</h2><p>My tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.</p><ul><li>Start with one tool only</li><li>Build a small project with it</li><li>Write down what worked and what didn't</li></ul>",
+    "date": "2026-01-15",
+    "coverImage": ""
+  },
+  {
+    "id": "bl_sample_2",
+    "slug": "building-a-gym-website-with-opencode",
+    "title": "Building a Gym Website with OpenCode",
+    "category": "Web Development",
+    "excerpt": "How I built a gym website with HTML, CSS and JavaScript inside VS Code.",
+    "content": "<h2>Getting Started</h2><p>I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.</p><h2>My Process</h2><p>I started with a simple layout and then improved the design step by step, checking the result in the browser after every change.</p><h2>The Biggest Lesson</h2><p>The biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.</p><ul><li>Use clear, small instructions</li><li>Check the browser after every change</li><li>Improve step by step</li></ul>",
+    "date": "2026-01-10",
+    "coverImage": ""
+  },
+  {
+    "id": "bl_sample_3",
+    "slug": "making-turbo-race-on-ai-studio",
+    "title": "Making Turbo Race on ai.studio",
+    "category": "Game",
+    "excerpt": "My experience creating a bike and car racing game using Google AI Studio.",
+    "content": "<h2>The Game Idea</h2><p>Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.</p><h2>What I Learned</h2><p>You can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.</p><h2>Prompting Tips</h2><p>Making a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.</p><ul><li>Add details to your prompts</li><li>Test the game often</li><li>Note what to improve next</li></ul>",
+    "date": "2026-01-05",
+    "coverImage": ""
+  }
+]

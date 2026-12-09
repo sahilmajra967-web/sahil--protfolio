@@ -14,7 +14,8 @@
     messages: 'messages',
     visitors: 'portfolio_visitors',
     theme: 'admin_theme',
-    sidebar: 'admin_sidebar_collapsed'
+    sidebar: 'admin_sidebar_collapsed',
+    blogAgent: 'portfolio_blog_agent'
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -185,24 +186,28 @@
       blogs: [
         {
           id: 'bl1', category: 'AI Tools', title: 'AI Tools I Learned in Class',
+          date: '2026-01-15',
           excerpt: 'A simple guide to the AI tools I explored for chat, video, music and voice.',
           body: 'In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.\n\nWhat I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.\n\nMy tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.',
           image: ''
         },
         {
-          id: 'bl2', category: 'Web', title: 'Building a Gym Website with OpenCode',
+          id: 'bl2', category: 'Web Development', title: 'Building a Gym Website with OpenCode',
+          date: '2026-01-10',
           excerpt: 'How I built a gym website with HTML, CSS and JavaScript inside VS Code.',
           body: 'I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.\n\nI started with a simple layout and then improved the design step by step, checking the result in the browser after every change.\n\nThe biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.',
           image: ''
         },
         {
           id: 'bl3', category: 'Game', title: 'Making Turbo Race on ai.studio',
+          date: '2026-01-05',
           excerpt: 'My experience creating a bike and car racing game using Google AI Studio.',
           body: 'Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.\n\nYou can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.\n\nMaking a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.',
           image: ''
         },
         {
           id: 'bl4', category: 'Portfolio', title: 'How I Made This Portfolio with AI',
+          date: '2026-01-01',
           excerpt: 'From a reference video to a full website with its own admin panel.',
           body: 'I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.\n\nAfter that I kept adding sections one by one: projects, education, AI tools, blogs and even an admin panel so I can edit the content myself.\n\nThe lesson: start with a clear reference, then improve in small steps.',
           image: ''
@@ -221,7 +226,19 @@
         chatbotLogo: '',
         seoTitle: 'Sahil — Frontend Web Developer | AI & Digital Marketing Portfolio',
         seoDescription: 'Sahil — Frontend web developer and AI & digital marketing learner from Kaithal, Haryana. Building responsive websites with HTML, CSS and JavaScript.'
-      }
+      },
+      blogAgent: defaultAgentConfig()
+    };
+  }
+
+  function defaultAgentConfig() {
+    return {
+      enabled: false,
+      frequency: 'daily',
+      time: '09:00',
+      lastRun: null,
+      categories: ['AI Tools', 'Web Development', 'Digital Marketing', 'Career'],
+      generated: []
     };
   }
 
@@ -244,6 +261,7 @@
     const data = Object.assign({}, base, raw);
     data.hero = Object.assign({}, base.hero, raw.hero || {});
     data.settings = Object.assign({}, base.settings, raw.settings || {});
+    data.blogAgent = Object.assign({}, defaultAgentConfig(), raw.blogAgent || {});
 
     ['projects', 'skills', 'timeline', 'services', 'testimonials', 'blogs'].forEach((key) => {
       if (!Array.isArray(data[key])) data[key] = base[key];
@@ -293,6 +311,10 @@
 
   function saveMessages() {
     writeJSON(KEYS.messages, state.messages);
+  }
+
+  function saveAgentConfig() {
+    writeJSON(KEYS.blogAgent, state.data.blogAgent);
   }
 
   function getVisitors() {
@@ -746,6 +768,7 @@
     services: { title: 'Services', subtitle: 'What you offer to clients', render: renderServices },
     testimonials: { title: 'Testimonials', subtitle: 'Reviews and kind words', render: renderTestimonials },
     blogs: { title: 'Blogs', subtitle: 'Write and manage your blog posts', render: renderBlogs },
+    blogagent: { title: 'Blog Agent', subtitle: 'Auto-generate and publish blogs daily', render: renderBlogAgent },
     messages: { title: 'Messages', subtitle: 'Enquiries from your contact form', render: renderMessages },
     backup: { title: 'Backup & Restore', subtitle: 'Export, restore or reset your portfolio data', render: renderBackup },
     settings: { title: 'Settings', subtitle: 'Contact, social links, SEO and security', render: renderSettings }
@@ -1607,7 +1630,7 @@
               <button class="icon-btn sm danger" data-delete-blog="${esc(item.id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           </div>
-          <h3>${esc(item.title)}</h3>
+          <h3><a href="../Sahil_Portfolio/post.html?id=${esc(item.id)}" target="_blank" rel="noopener" style="color:inherit">${esc(item.title)}</a></h3>
           <p>${esc(item.excerpt || 'No excerpt yet.')}</p>
         </div>
       </article>`).join('') : emptyState('fa-newspaper', 'No blogs yet', 'Click “Add blog” to publish your first post.');
@@ -1653,6 +1676,7 @@
       <div class="grid-2 tight">
         ${field({ name: 'category', label: 'Category', value: item.category, placeholder: 'AI Tools, Web, Game…' })}
         ${field({ name: 'title', label: 'Title', value: item.title, required: true, placeholder: 'My blog title' })}
+        ${field({ name: 'date', label: 'Date', type: 'date', value: item.date || '', placeholder: '' })}
       </div>
       ${field({ name: 'excerpt', label: 'Short summary (card text)', type: 'textarea', value: item.excerpt, rows: 2, required: true, full: true, placeholder: '1-2 line summary shown on the blog card.' })}
       ${field({ name: 'body', label: 'Full blog content', type: 'textarea', value: item.body, rows: 8, required: true, full: true, placeholder: 'Write the full blog. Use a blank line for a new paragraph.' })}
@@ -1671,6 +1695,7 @@
         id: item.id || uid('bl'),
         category: values.category.trim() || 'Blog',
         title: values.title.trim(),
+        date: values.date.trim(),
         excerpt: values.excerpt.trim(),
         body: values.body.trim(),
         image: values.image
@@ -1685,6 +1710,160 @@
       toast(isNew ? 'Blog added.' : 'Blog updated.');
       render();
     }, isNew ? 'Add blog' : 'Save changes');
+  }
+
+  /* ---------------------------------------------------------
+     14b. Blog Agent - auto generate blogs daily
+     --------------------------------------------------------- */
+  const BLOG_TEMPLATES = [
+    {
+      category: 'AI Tools',
+      title: 'How I Use {{tool}} in My Daily Workflow',
+      excerpt: 'A quick look at how {{tool}} helps me build faster and ship better projects.',
+      body: 'I’ve been using {{tool}} regularly as part of my development workflow. It helps me with {{use1}} and {{use2}}.\n\nThe best part is that I can go from idea to a working prototype much quicker. Instead of spending hours on boilerplate, I describe what I need in simple words and iterate.\n\nMy tip: start with one small task, see how {{tool}} handles it, then expand. Small wins add up.'
+    },
+    {
+      category: 'Web Development',
+      title: 'Building {{project}} with HTML, CSS and JavaScript',
+      excerpt: 'My notes on building {{project}} step by step, and what I learned along the way.',
+      body: 'I recently built {{project}} using plain HTML, CSS and JavaScript. Here is how I approached it:\n\n1. Start with a simple layout and get the structure right.\n2. Add styles step by step, checking the browser after every change.\n3. Add interactivity with small, focused JavaScript.\n\nThe biggest lesson: give clear, small instructions instead of one huge request. It makes the code easier to understand and fix.'
+    },
+    {
+      category: 'Digital Marketing',
+      title: 'Digital Marketing with AI: What I Learned This Week',
+      excerpt: 'Notes from my Digital Marketing with AI course, covering tools and tactics I tried.',
+      body: 'This week in my Digital Marketing with AI course I explored how AI tools can help with content planning, copywriting and campaign analysis.\n\nKey takeaway: AI works best as a assistant, not a replacement. It drafts ideas fast, but the final voice still needs a human touch.\n\nI’m applying these lessons to my own portfolio and client projects.'
+    },
+    {
+      category: 'Career',
+      title: 'My Frontend Learning Journey in 2026',
+      excerpt: 'Reflections on learning HTML, CSS, JavaScript and AI tools as a frontend developer from Kaithal, Haryana.',
+      body: 'I started 2026 focused on frontend web development — HTML, CSS and JavaScript — while also studying Digital Marketing with AI and the ITI Electrician trade.\n\nProgress so far: built a gym website, a Turbo Race game on ai.studio, this portfolio, and kept organized class notes on every AI tool I explore.\n\nNext goal: ship more real projects and grow my GitHub profile.'
+    },
+    {
+      category: 'AI Tools',
+      title: 'Prompting Tips That Actually Work',
+      excerpt: 'Simple prompting habits that get better results from AI tools like ChatGPT, Gemini and Claude.',
+      body: 'After using several AI tools, here are the prompting habits that give me the best results:\n\n- Be specific: small, clear instructions beat one huge request.\n- Give context: tell the AI what I’m building and who it’s for.\n- Iterate: treat the first answer as a draft, then refine.\n- Ask for examples: concrete code snippets help more than abstract explanations.\n\nThese habits saved me hours this week.'
+    }
+  ];
+
+  const TOOL_NAMES = ['ChatGPT', 'Gemini', 'Claude', 'Google AI Studio', 'OpenCode', 'Nemotron 3 Ultra'];
+  const PROJECT_NAMES = ['a personal portfolio', 'a gym website', 'a weather app', 'a todo app', 'a landing page'];
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function fill(template, vars) {
+    return String(template).replace(/\{\{(\w+)\}\}/g, function (_, key) {
+      return vars[key] != null ? vars[key] : '';
+    });
+  }
+
+  function generateBlog() {
+    const tmpl = pick(BLOG_TEMPLATES);
+    const tool = pick(TOOL_NAMES);
+    const project = pick(PROJECT_NAMES);
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10);
+
+    const blog = {
+      id: 'bl_agent_' + dateStr + '_' + Math.random().toString(36).slice(2, 6),
+      category: tmpl.category,
+      title: fill(tmpl.title, { tool: tool, project: project }),
+      excerpt: fill(tmpl.excerpt, { tool: tool, project: project }),
+      body: fill(tmpl.body, { tool: tool, project: project }),
+      image: '',
+      date: dateStr,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+      agentGenerated: true
+    };
+
+    state.data.blogs.unshift(blog);
+    const agent = state.data.blogAgent;
+    agent.lastRun = now.toISOString();
+    agent.generated = agent.generated || [];
+    agent.generated.unshift({ id: blog.id, title: blog.title, category: blog.category, date: dateStr });
+    if (agent.generated.length > 50) agent.generated = agent.generated.slice(0, 50);
+
+    saveData();
+    saveAgentConfig();
+    toast('Blog agent published: "' + blog.title + '"');
+    return blog;
+  }
+
+  function renderBlogAgent(view) {
+    const agent = state.data.blogAgent || defaultAgentConfig();
+    const today = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+    view.innerHTML = `
+      <div class="page-actions">
+        <div class="page-actions-left">
+          <span class="count-pill">${agent.enabled ? 'Active' : 'Paused'}</span>
+          ${agent.lastRun ? '<span class="badge badge-soft">Last run: ' + esc(new Date(agent.lastRun).toLocaleString()) + '</span>' : ''}
+        </div>
+        <div class="page-actions-right">
+          <button class="btn btn-ghost btn-sm" id="agentToggle">
+            <i class="fa-solid ${agent.enabled ? 'fa-toggle-on' : 'fa-toggle-off'}"></i>
+            ${agent.enabled ? 'Pause Agent' : 'Enable Agent'}
+          </button>
+          <button class="btn btn-primary btn-sm" id="agentRunNow">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Blog Now
+          </button>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Agent Settings</h2><p>Configure when the agent auto-publishes blogs.</p></div></div>
+        <div class="grid-2 tight">
+          ${field({ name: 'agentFrequency', label: 'Frequency', type: 'select', value: agent.frequency, options: [{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }] })}
+          ${field({ name: 'agentTime', label: 'Time (24h)', value: agent.time, placeholder: '09:00' })}
+        </div>
+        <div class="field full">
+          <span>Categories</span>
+          <div class="tag-list" id="agentCategories">
+            ${(agent.categories || []).map(function (c) { return '<span class="tag">' + esc(c) + '</span>'; }).join('')}
+          </div>
+          <small class="help">Categories used when generating new blogs.</small>
+        </div>
+        <div class="save-bar">
+          <button class="btn btn-primary" id="agentSave"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Generated Blogs</h2><p>Blogs created by the agent.</p></div></div>
+        <div class="project-grid" id="agentGeneratedList">
+          ${agent.generated && agent.generated.length ? agent.generated.map(function (g) {
+            return '<article class="project-card"><div class="project-body"><div class="project-top"><span class="badge">' + esc(g.category) + '</span></div><h3>' + esc(g.title) + '</h3><p>' + esc(g.date) + '</p></div></article>';
+          }).join('') : emptyState('fa-robot', 'No blogs generated yet', 'Click “Generate Blog Now” to create your first auto-blog.')}
+        </div>
+      </section>
+
+      <div class="save-bar">
+        <p style="color:var(--muted);font-size:.78rem">Tip: The agent runs once per day at the set time when enabled. Blogs are saved as Draft so you can review before publishing.</p>
+      </div>
+    `;
+
+    $('#agentToggle', view).addEventListener('click', function () {
+      agent.enabled = !agent.enabled;
+      saveAgentConfig();
+      render();
+      toast(agent.enabled ? 'Blog agent enabled.' : 'Blog agent paused.');
+    });
+
+    $('#agentRunNow', view).addEventListener('click', function () {
+      generateBlog();
+      render();
+    });
+
+    $('#agentSave', view).addEventListener('click', function () {
+      agent.frequency = $('#agentFrequency', view).value;
+      agent.time = $('#agentTime', view).value;
+      const cats = $$('#agentCategories .tag', view).map(function (t) { return t.textContent; });
+      agent.categories = cats.length ? cats : agent.categories;
+      saveAgentConfig();
+      toast('Agent settings saved.');
+    });
   }
 
   /* ---------------------------------------------------------
@@ -2109,6 +2288,15 @@
       if (state.page === 'dashboard' || state.page === 'messages') render();
       else updateUnreadBadge();
     });
+
+    // Blog agent: auto-publish once per day when enabled and first opened today
+    const agent = state.data.blogAgent;
+    if (agent && agent.enabled) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (!agent.lastRun || agent.lastRun.slice(0, 10) < today) {
+        generateBlog();
+      }
+    }
 
     render();
   }

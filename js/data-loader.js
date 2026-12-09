@@ -188,21 +188,94 @@
   }
 
   /* ---------------------------------------------------------
-     Blogs
+     Blogs (home page: 3 newest posts + View All button)
      --------------------------------------------------------- */
+  var BLOG_SAMPLES = [
+    {
+      id: 'bl_sample_1', category: 'AI Tools', title: 'AI Tools I Learned in Class',
+      date: '2026-01-15',
+      excerpt: 'A simple guide to the AI tools I explored for chat, video, music and voice.',
+      body: 'In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.\n\nWhat I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.\n\nMy tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.',
+      image: ''
+    },
+    {
+      id: 'bl_sample_2', category: 'Web Development', title: 'Building a Gym Website with OpenCode',
+      date: '2026-01-10',
+      excerpt: 'How I built a gym website with HTML, CSS and JavaScript inside VS Code.',
+      body: 'I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.\n\nI started with a simple layout and then improved the design step by step, checking the result in the browser after every change.\n\nThe biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.',
+      image: ''
+    },
+    {
+      id: 'bl_sample_3', category: 'Game', title: 'Making Turbo Race on ai.studio',
+      date: '2026-01-05',
+      excerpt: 'My experience creating a bike and car racing game using Google AI Studio.',
+      body: 'Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.\n\nYou can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.\n\nMaking a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.',
+      image: ''
+    }
+  ];
+
+  function normalizeBlog(item) {
+    return {
+      id: String(item.id || ''),
+      category: String(item.category || 'Blog'),
+      title: String(item.title || 'Untitled'),
+      excerpt: String(item.excerpt || ''),
+      body: String(item.body || item.content || ''),
+      date: String(item.date || item.createdAt || ''),
+      image: String(item.image || item.coverImage || '')
+    };
+  }
+
+  function fetchAutoBlogs() {
+    return fetch('../data/blogs.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) return [];
+        return res.json();
+      })
+      .then(function (list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(normalizeBlog);
+      })
+      .catch(function () { return []; });
+  }
+
   function applyBlogs() {
     var container = document.querySelector('#blogs .ai');
-    if (!container || !data || !Array.isArray(data.blogs)) return;
+    if (!container) return;
 
-    container.innerHTML = data.blogs.map(function (item) {
-      var body = String(item.body || '').replace(/\n/g, '&#10;');
-      return '<div data-body="' + esc(body) + '">' +
-        '<small class="pu">' + esc(item.category || 'Blog') + '</small>' +
-        '<h3 style="margin-top:8px">' + esc(item.title) + '</h3>' +
-        '<p>' + esc(item.excerpt || '') + '</p>' +
-        '<button class="rm" type="button">Read more ↗</button>' +
-        '</div>';
-    }).join('');
+    var localBlogs = (data && Array.isArray(data.blogs) ? data.blogs : []).map(normalizeBlog);
+
+    fetchAutoBlogs().then(function (autoBlogs) {
+      var all = localBlogs.slice();
+      autoBlogs.forEach(function (b) {
+        if (!all.some(function (x) { return x.id === b.id; })) all.push(b);
+      });
+      if (!all.length) all = BLOG_SAMPLES;
+
+      all.sort(function (a, b) {
+        return new Date(b.date || 0) - new Date(a.date || 0);
+      });
+
+      var latest = all.slice(0, 3);
+
+      var html = latest.map(function (item) {
+        var img = item.image
+          ? '<div class="cover" style="background-image:url(\'' + esc(item.image).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"><img src="' + esc(item.image) + '" alt="' + esc(item.title) + '" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
+          : '<div class="cover">' + esc((item.category || 'BLOG').slice(0, 1)) + '</div>';
+        var date = item.date ? new Date(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        return '<div data-body="' + esc(item.body.replace(/\n/g, '&#10;')) + '">' +
+          img +
+          '<small class="pu">' + esc(item.category) + '</small>' +
+          (date ? '<div class="meta" style="font-size:.72rem;color:var(--mut);margin:6px 0 8px">' + esc(date) + '</div>' : '') +
+          '<h3 style="margin-top:8px"><a href="post.html?id=' + esc(item.id) + '" style="color:inherit">' + esc(item.title) + '</a></h3>' +
+          '<p>' + esc(item.excerpt) + '</p>' +
+          '<a href="post.html?id=' + esc(item.id) + '" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a>' +
+          '</div>';
+      }).join('');
+
+      html += '<div style="grid-column:1/-1;text-align:center;margin-top:22px"><a href="blog.html" class="pill">View All Posts ↗</a></div>';
+      container.innerHTML = html;
+    });
   }
 
   /* ---------------------------------------------------------

@@ -1,0 +1,172 @@
+/**
+ * Auto blog generator for Sahil Majra's portfolio.
+ * Uses the Gemini API (free flash model) to write one new blog post per run.
+ *
+ * Requirements: Node 18+ (built-in fetch), no extra packages.
+ * Set the GEMINI_API_KEY environment variable before running.
+ *
+ * Usage:
+ *   GEMINI_API_KEY=your_key_here node scripts/generate_blog.js
+ */
+
+// Change this single constant to switch the Gemini model.
+const GEMINI_MODEL = 'gemini-1.5-flash';
+
+const path = require('path');
+const fs = require('fs');
+
+const SCRIPT_DIR = path.dirname(__filename);
+const BLOGS_FILE = path.join(SCRIPT_DIR, '..', 'data', 'blogs.json');
+const TOPICS_FILE = path.join(SCRIPT_DIR, 'topics.json');
+
+function readJsonFile(path, fallback) {
+  try {
+    const raw = fs.readFileSync(path, 'utf8');
+    return JSON.parse(raw);
+  } catch (err) {
+    return fallback;
+  }
+}
+
+function writeJsonFile(path, data) {
+  fs.writeFileSync(path, JSON.stringify(data, null, 2) + '\n', 'utf8');
+}
+
+function makeSlug(title) {
+  return String(title)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 80);
+}
+
+function makeId() {
+  return 'bl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function cleanAiJson(text) {
+  // Gemini sometimes wraps JSON in markdown code fences; strip them.
+  let cleaned = String(text).trim();
+  cleaned = cleaned.replace(/^```json\s*/i, '').replace(/```\s*$/, '');
+  cleaned = cleaned.replace(/^```\s*/i, '').replace(/\s*```$/, '');
+  return cleaned.trim();
+}
+
+async function main() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    console.error('Error: GEMINI_API_KEY environment variable is not set.');
+    process.exit(1);
+  }
+
+  // Load existing blogs and topics.
+  const existingBlogs = readJsonFile(BLOGS_FILE, []);
+  const topics = readJsonFile(TOPICS_FILE, []);
+
+  if (!Array.isArray(topics) || topics.length === 0) {
+    console.error('Error: topics.json is empty or invalid.');
+    process.exit(1);
+  }
+
+  const usedTitles = (existingBlogs || [])
+    .map((b) => String(b.title || '').toLowerCase())
+    .filter(Boolean);
+
+  // Pick an unused topic.
+  const unusedTopics = topics.filter((t) => !usedTitles.includes(String(t).toLowerCase()));
+  const topic = unusedTopics.length ? unusedTopics[Math.floor(Math.random() * unusedTopics.length)] : topics[Math.floor(Math.random() * topics.length)];
+
+  const prompt = `You are a helpful technical writer. Write ONE original, helpful blog post about: "${topic}".
+
+Return ONLY valid JSON (no markdown fences, no extra text) with exactly these keys:
+- title: a catchy blog title (max 70 chars)
+- category: one of "AI Tools", "Web Development", "Frontend", "CSS", "JavaScript", "SEO", "Freelancing"
+- excerpt: a short summary, max 160 characters
+- content: full HTML article using only <h2>, <p>, <ul>, <li> tags. 600-800 words. Original, helpful, beginner-friendly.
+
+The post is for Sahil Majra's frontend web developer portfolio (Kaithal, Haryana, India). Keep the tone practical and encouraging.`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.7,
+        topP: 0.9,
+        maxOutputTokens: 2048
+      }
+    })
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('Gemini API error:', response.status, errorText);
+    process.exit(1);
+  }
+
+  const result = await response.json();
+  const candidates = result.candidates || [];
+  if (!candidates.length) {
+    console.error('Error: Gemini returned no candidates.');
+    console.error(JSON.stringify(result, null, 2));
+    process.exit(1);
+  }
+
+  const rawText = candidates[0].content.parts.map((p) => p.text || '').join('');
+  const cleaned = cleanAiJson(rawText);
+
+  let parsed;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch (err) {
+    console.error('Error: Gemini did not return valid JSON.');
+    console.error('Raw response:', rawText);
+    console.error('Parse error:', err.message);
+    process.exit(1);
+  }
+
+  const title = String(parsed.title || '').trim();
+  const category = String(parsed.category || 'Blog').trim();
+  const excerpt = String(parsed.excerpt || '').trim().slice(0, 160);
+  const content = String(parsed.content || '').trim();
+
+  if (!title || !excerpt || !content) {
+    console.error('Error: Gemini response missing required fields.');
+    console.error(JSON.stringify(parsed, null, 2));
+    process.exit(1);
+  }
+
+  const newPost = {
+    id: makeId(),
+    slug: makeSlug(title),
+    title,
+    category,
+    excerpt,
+    content,
+    date: todayIso(),
+    coverImage: ''
+  };
+
+  const updatedBlogs = [...(existingBlogs || []), newPost];
+  writeJsonFile(BLOGS_FILE, updatedBlogs);
+
+  console.log('Blog post generated and saved:');
+  console.log('  id:    ' + newPost.id);
+  console.log('  slug:  ' + newPost.slug);
+  console.log('  title: ' + newPost.title);
+  console.log('  category: ' + newPost.category);
+  console.log('  date:  ' + newPost.date);
+  console.log('  Total posts in data/blogs.json: ' + updatedBlogs.length);
+}
+
+main().catch((err) => {
+  console.error('Unexpected error:', err);
+  process.exit(1);
+});
