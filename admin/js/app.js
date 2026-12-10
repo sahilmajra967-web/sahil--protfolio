@@ -768,7 +768,7 @@
     services: { title: 'Services', subtitle: 'What you offer to clients', render: renderServices },
     testimonials: { title: 'Testimonials', subtitle: 'Reviews and kind words', render: renderTestimonials },
     blogs: { title: 'Blogs', subtitle: 'Write and manage your blog posts', render: renderBlogs },
-    blogagent: { title: 'Blog Agent', subtitle: 'Auto-generate and publish blogs daily', render: renderBlogAgent },
+    autoBlog: { title: 'Auto Blog', subtitle: 'AI-powered automatic blog generation', render: renderAutoBlog },
     messages: { title: 'Messages', subtitle: 'Enquiries from your contact form', render: renderMessages },
     backup: { title: 'Backup & Restore', subtitle: 'Export, restore or reset your portfolio data', render: renderBackup },
     settings: { title: 'Settings', subtitle: 'Contact, social links, SEO and security', render: renderSettings }
@@ -1864,6 +1864,148 @@
       saveAgentConfig();
       toast('Agent settings saved.');
     });
+  }
+
+  /* ---------------------------------------------------------
+     14c. Auto Blog - GitHub Actions + Gemini API
+     --------------------------------------------------------- */
+  function renderAutoBlog(view) {
+    const agent = state.data.blogAgent || defaultAgentConfig();
+    const blogs = state.data.blogs || [];
+    const totalBlogs = blogs.length;
+    const agentBlogs = blogs.filter(b => b.agentGenerated).length;
+
+    view.innerHTML = `
+      <div class="page-actions">
+        <div class="page-actions-left">
+          <span class="count-pill">${totalBlogs} total blog${totalBlogs === 1 ? '' : 's'}</span>
+          <span class="badge badge-soft">${agentBlogs} auto-generated</span>
+        </div>
+        <div class="page-actions-right">
+          <button class="btn btn-ghost btn-sm" id="autoBlogToggle">
+            <i class="fa-solid ${agent.enabled ? 'fa-toggle-on' : 'fa-toggle-off'}"></i>
+            ${agent.enabled ? 'Auto Blog: ON' : 'Auto Blog: OFF'}
+          </button>
+          <button class="btn btn-primary btn-sm" id="autoBlogRunNow">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Blog Now (Local)
+          </button>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head"><div><h2>GitHub Actions Status</h2><p>Auto Blog runs via GitHub Actions on Mon/Wed/Fri at 4:30 AM UTC.</p></div></div>
+        <div class="grid-2 tight">
+          ${field({ name: 'autoBlogEnabled', label: 'Auto Blog Enabled', type: 'select', value: agent.enabled ? 'true' : 'false', options: [{ value: 'true', label: 'Enabled' }, { value: 'false', label: 'Disabled' }] })}
+          ${field({ name: 'autoBlogFrequency', label: 'Local Agent Frequency', type: 'select', value: agent.frequency, options: [{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }] })}
+        </div>
+        <div class="field full">
+          <span>Topics for Auto Generation</span>
+          <div class="tag-list" id="autoBlogTopics">
+            ${(agent.categories || []).map(function (c) { return '<span class="tag">' + esc(c) + '</span>'; }).join('')}
+          </div>
+          <div class="field full" style="margin-top: 10px;">
+            ${field({ name: 'newTopic', label: 'Add new topic', placeholder: 'e.g., React hooks tutorial', help: 'Press Enter to add' })}
+          </div>
+          <small class="help">These topics are used by the local agent. GitHub Actions uses scripts/topics.json file.</small>
+        </div>
+        <div class="save-bar">
+          <button class="btn btn-primary" id="autoBlogSave"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Setup Instructions</h2><p>To enable automatic blog generation via GitHub Actions:</p></div></div>
+        <div class="backup-text" style="margin-top: 12px;">
+          <ol style="padding-left: 20px; line-height: 1.8;">
+            <li>Get a free Gemini API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color: var(--primary);">Google AI Studio</a></li>
+            <li>Go to your GitHub repo → Settings → Secrets and variables → Actions → New repository secret</li>
+            <li>Name: <code>GEMINI_API_KEY</code> | Value: <em>your API key</em></li>
+            <li>Enable Actions in the Actions tab if not already enabled</li>
+            <li>The workflow runs Mon/Wed/Fri at 4:30 AM UTC (10:00 AM IST)</li>
+            <li>You can also trigger it manually from the Actions tab</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Recent Auto-Generated Blogs</h2><p>Blogs created by the agent (local + GitHub Actions).</p></div></div>
+        <div class="project-grid" id="autoBlogGeneratedList">
+          ${blogs.filter(b => b.agentGenerated).slice(0, 10).map(function (b) {
+            return '<article class="project-card"><div class="project-body"><div class="project-top"><span class="badge">' + esc(b.category || 'Blog') + '</span></div><h3><a href="../Sahil_Portfolio/post.html?id=' + esc(b.id) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(b.title) + '</a></h3><p>' + esc(b.date || '') + '</p></div></article>';
+          }).join('') || emptyState('fa-robot', 'No auto blogs yet', 'Generate your first blog using the button above or wait for GitHub Actions.')}
+        </div>
+      </section>
+
+      <div class="save-bar">
+        <p style="color:var(--muted);font-size:.78rem">Note: The local "Generate Blog Now" button creates blogs instantly in your browser. The GitHub Actions workflow creates blogs on the server and commits them to the repo automatically.</p>
+      </div>
+    `;
+
+    $('#autoBlogToggle', view).addEventListener('click', function () {
+      agent.enabled = !agent.enabled;
+      saveAgentConfig();
+      render();
+      toast(agent.enabled ? 'Auto Blog enabled.' : 'Auto Blog paused.');
+    });
+
+    $('#autoBlogRunNow', view).addEventListener('click', async function () {
+      const btn = $('#autoBlogRunNow', view);
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating...';
+      try {
+        const newBlog = await generateBlogViaAPI();
+        if (newBlog) {
+          toast('Blog generated: "' + newBlog.title + '"');
+        } else {
+          toast('Failed to generate blog. Check console for details.', 'error');
+        }
+      } catch (err) {
+        console.error(err);
+        toast('Error generating blog: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Blog Now (Local)';
+        render();
+      }
+    });
+
+    $('#autoBlogSave', view).addEventListener('click', function () {
+      agent.enabled = $('#autoBlogEnabled', view).value === 'true';
+      agent.frequency = $('#autoBlogFrequency', view).value;
+      const cats = $$('#autoBlogTopics .tag', view).map(function (t) { return t.textContent; });
+      agent.categories = cats.length ? cats : agent.categories;
+      saveAgentConfig();
+      toast('Auto Blog settings saved.');
+    });
+
+    // Handle new topic input
+    const newTopicInput = $('#newTopic', view);
+    if (newTopicInput) {
+      newTopicInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const topic = this.value.trim();
+          if (topic) {
+            const tagList = $('#autoBlogTopics', view);
+            if (!tagList.querySelector('.tag[data-topic="' + esc(topic) + '"]')) {
+              const tag = document.createElement('span');
+              tag.className = 'tag';
+              tag.dataset.topic = topic;
+              tag.innerHTML = esc(topic) + ' <i class="fa-solid fa-xmark" style="margin-left:6px;cursor:pointer;font-size:0.6rem;"></i>';
+              tag.querySelector('i').addEventListener('click', function () { tag.remove(); });
+              tagList.appendChild(tag);
+            }
+            this.value = '';
+          }
+        }
+      });
+    }
+  }
+
+  async function generateBlogViaAPI() {
+    // This is a client-side simulation - in production you'd call a backend
+    // For now, we'll use the local template-based generator
+    return generateBlog();
   }
 
   /* ---------------------------------------------------------

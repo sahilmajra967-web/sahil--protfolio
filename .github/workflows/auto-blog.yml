@@ -1,0 +1,51 @@
+name: Auto Blog Generator
+
+on:
+  schedule:
+    - cron: '30 4 * * 1,3,5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-blog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Generate blog post
+        run: node scripts/generate-blog.js
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Commit and push new blog
+        run: |
+          if git diff --quiet data/blogs.json; then
+            echo "No new blog generated."
+          else
+            git add data/blogs.json
+            NEW_TITLE=$(node -e "
+              const fs = require('fs');
+              const blogs = JSON.parse(fs.readFileSync('data/blogs.json', 'utf8'));
+              const latest = blogs[blogs.length - 1];
+              console.log(latest.title.replace(/\\n/g, ' ').replace(/\"/g, '\\\"'));
+            ")
+            git commit -m "Auto-blog: ${NEW_TITLE}"
+            git push
+            echo "Blog post committed and pushed: ${NEW_TITLE}"
+          fi

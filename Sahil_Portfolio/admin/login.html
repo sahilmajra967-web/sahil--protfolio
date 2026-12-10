@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Admin — Login</title>
+
+  <!-- Fonts + icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Shared admin styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+
+  <div class="login-shell">
+
+    <!-- Brand / marketing panel -->
+    <aside class="login-brand">
+      <div class="login-brand-inner">
+        <a class="brand-mark" href="../Sahil_Portfolio/index.html" title="Open portfolio">
+          <span>S</span>
+        </a>
+        <h1>Your portfolio,<br>fully in your control.</h1>
+        <p>A lightweight admin panel to manage every project, skill, message and detail of your portfolio — no framework, no build step.</p>
+
+        <ul class="login-features">
+          <li><i class="fa-solid fa-circle-check"></i> Edit hero, about and case studies</li>
+          <li><i class="fa-solid fa-circle-check"></i> Manage projects, skills and testimonials</li>
+          <li><i class="fa-solid fa-circle-check"></i> Read messages sent from the contact form</li>
+          <li><i class="fa-solid fa-circle-check"></i> Saved safely in your browser (localStorage)</li>
+        </ul>
+      </div>
+
+      <footer>&copy; 2026 Sahil Portfolio. All rights reserved.</footer>
+    </aside>
+
+    <!-- Login card -->
+    <section class="login-card">
+      <div class="login-card-head">
+        <span class="eyebrow">Protected area</span>
+        <h2>Welcome back</h2>
+        <p>Sign in to open your portfolio dashboard.</p>
+      </div>
+
+      <div class="login-error" id="loginError" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <label class="field" for="username">
+          <span>Username</span>
+          <div class="input-wrap">
+            <i class="fa-regular fa-user"></i>
+            <input id="username" name="username" type="text" placeholder="Enter your username"
+                   autocomplete="username" required>
+          </div>
+        </label>
+
+        <label class="field" for="password">
+          <span>Password</span>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input id="password" name="password" type="password" placeholder="Enter your password"
+                   autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" id="togglePassword" aria-label="Show password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </label>
+
+        <div class="login-row">
+          <span class="secure-note"><i class="fa-solid fa-shield-halved"></i> Local demo login</span>
+          <a href="../Sahil_Portfolio/index.html">View portfolio <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <div class="login-hint">
+        <i class="fa-solid fa-circle-info"></i>
+        Demo credentials — username: <b>admin</b> &nbsp;·&nbsp; password: <b>admin123</b>
+      </div>
+
+      <p class="login-foot">Protected area · Unauthorized access is not allowed.</p>
+    </section>
+
+  </div>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

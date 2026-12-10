@@ -28,5 +28,15 @@
     "content": "<h2>The Game Idea</h2><p>Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.</p><h2>What I Learned</h2><p>You can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.</p><h2>Prompting Tips</h2><p>Making a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.</p><ul><li>Add details to your prompts</li><li>Test the game often</li><li>Note what to improve next</li></ul>",
     "date": "2026-01-05",
     "coverImage": ""
+  },
+  {
+    "id": "bl_sample_4",
+    "slug": "how-i-made-this-portfolio-with-ai",
+    "title": "How I Made This Portfolio with AI",
+    "category": "Portfolio",
+    "excerpt": "From a reference video to a full website with its own admin panel.",
+    "content": "<h2>Starting Point</h2><p>I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.</p><h2>Building Process</h2><p>After that I kept adding sections one by one: projects, education, AI tools, blogs and even an admin panel so I can edit the content myself.</p><h2>The Lesson</h2><p>The lesson: start with a clear reference, then improve in small steps.</p>",
+    "date": "2026-01-01",
+    "coverImage": ""
   }
 ]

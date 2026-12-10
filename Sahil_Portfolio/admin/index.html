@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sahil Admin — Dashboard</title>
+
+  <!-- Fonts + icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Shared admin styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Session guard runs before the page paints -->
+  <script src="js/auth.js"></script>
+  <script>Auth.requireAuth();</script>
+</head>
+<body>
+
+  <div class="app" id="app">
+
+    <!-- ================= Sidebar ================= -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">S</div>
+        <div class="brand-text">
+          <strong>Sahil Admin</strong>
+          <small>Portfolio Manager</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Admin sections">
+        <button class="nav-item is-active" data-page="dashboard">
+          <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="blogAgent">
+          <i class="fa-solid fa-robot"></i><span>Blog Agent</span>
+        </button>
+        <button class="nav-item" data-page="blogs">
+          <i class="fa-solid fa-newspaper"></i><span>All Blogs</span>
+        </button>
+        <button class="nav-item" data-page="projects">
+          <i class="fa-solid fa-diagram-project"></i><span>Projects</span>
+        </button>
+        <button class="nav-item" data-page="skills">
+          <i class="fa-solid fa-chart-simple"></i><span>Skills</span>
+        </button>
+        <button class="nav-item" data-page="profile">
+          <i class="fa-solid fa-user"></i><span>Profile</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <i class="fa-solid fa-gear"></i><span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="view-link" href="../Sahil_Portfolio/index.html" target="_blank" rel="noopener">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Portfolio</span>
+        </a>
+        <button class="logout-link" id="logoutSide">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ================= Main ================= -->
+    <div class="main">
+
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="topbar-title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Overview of your portfolio</p>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+
+          <a class="btn btn-ghost btn-sm hide-sm" href="../Sahil_Portfolio/index.html" target="_blank" rel="noopener">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>View Portfolio</span>
+          </a>
+
+          <div class="admin-chip" title="Signed in as admin">
+            <span class="admin-avatar">S</span>
+            <span class="admin-meta">
+              <strong id="adminName">Admin</strong>
+              <small>Administrator</small>
+            </span>
+          </div>
+
+          <button class="icon-btn" id="logoutBtn" aria-label="Logout" title="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="view" id="view" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <!-- ================= Modal ================= -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Edit</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="modalForm" novalidate>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSubmit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Chart.js + app logic -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
