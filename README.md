@@ -1,8 +1,8 @@
 # sahil--protfolio
 
-My AI & digital marketing portfolio — a single-file site at [`Sahil_Portfolio/index.html`](Sahil_Portfolio/index.html).
+My AI & digital marketing portfolio — the site lives in `Sahil_Portfolio/` (main page: [`Sahil_Portfolio/index.html`](Sahil_Portfolio/index.html)).
 
-Open `Sahil_Portfolio/index.html` in a browser, or publish it with GitHub Pages.
+Open `Sahil_Portfolio/index.html` in a browser, or publish the repo root with GitHub Pages — the root `index.html` redirects to `Sahil_Portfolio/index.html`, and `.nojekyll` is included so every file is served as-is.
 
 ---
 
@@ -55,7 +55,9 @@ Edit `scripts/topics.json` to add/remove blog topics. The system picks unused to
 
 ### Admin Panel: Auto Blog Section
 
-1. Open `admin/index.html` in browser (login: `admin` / `admin123`)
+1. Open `Sahil_Portfolio/admin/index.html` in browser. First visit asks you to create the admin password (username `admin`, min. 6 characters) — it is stored only as a SHA-256 hash in your browser, never in plain text. After 5 wrong attempts the login locks for 5 minutes. The root `admin/` folder is a synced mirror of the same panel — `Sahil_Portfolio/admin.html` and `Sahil_Portfolio/login.html` redirect there automatically.
+
+   > Security note: on a static site this is only basic protection (anyone with devtools can clear localStorage). For real security, put the admin behind a server backend / authenticated hosting.
 2. Click **"Auto Blog"** in the sidebar
 3. Toggle **Auto Blog: ON/OFF** to control the local agent
 4. Click **"Generate Blog Now (Local)"** to create a blog instantly in your browser
@@ -68,8 +70,8 @@ Edit `scripts/topics.json` to add/remove blog topics. The system picks unused to
 | `scripts/generate-blog.js` | Node.js script that calls Gemini API and adds blog to `data/blogs.json` |
 | `scripts/topics.json` | List of blog topics for the AI to choose from |
 | `.github/workflows/auto-blog.yml` | GitHub Actions workflow (runs Mon/Wed/Fri + manual) |
-| `data/blogs.json` | Blog data file (read by `blog.html` and `post.html`) |
-| `admin/js/app.js` | Admin panel Auto Blog section (local generation + settings) |
+| `data/blogs.json` + `Sahil_Portfolio/data/blogs.json` | Blog data files — kept in sync by the generator (read by `blog.html` and `post.html`) |
+| `Sahil_Portfolio/admin/js/app.js` | Admin panel Auto Blog section (local generation + settings); the root `admin/` copy is kept identical |
 
 ### Local Development
 
@@ -82,6 +84,8 @@ export GEMINI_API_KEY=your_key_here
 # Run the generator
 node scripts/generate-blog.js
 ```
+
+Model: `gemini-2.5-flash` by default. Override with `GEMINI_MODEL=your-model` if Google retires it.
 
 ### Blog Data Format
 

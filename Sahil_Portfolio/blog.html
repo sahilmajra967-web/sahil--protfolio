@@ -79,27 +79,41 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:40px 6vw}
    excerpt: String(item.excerpt||''),
    body: String(item.body||item.content||''),
    date: String(item.date||item.createdAt||''),
+   slug: String(item.slug||''),
+   readTime: String(item.readTime||''),
    image: String(item.image||item.coverImage||'')
   };
+ }
+ function slugify(text){return String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');}
+ function blogKey(b){var s=String((b&&b.slug)||'').trim().toLowerCase()||slugify(b&&b.title);return s||('id:'+String((b&&b.id)||''));}
+ function mergeBlogs(fileBlogs,localBlogs){
+  var byKey={},order=[];
+  [].concat(fileBlogs||[],localBlogs||[]).forEach(function(b){if(!b)return;var k=blogKey(b);if(!byKey[k])order.push(k);byKey[k]=b;});
+  return order.map(function(k){return byKey[k];});
  }
  var data=readJSON('portfolio_data',null);
  var localBlogs=(data&&Array.isArray(data.blogs)?data.blogs:[]).map(normalizeBlog);
 
- fetch('../data/blogs.json',{cache:'no-store'})
-  .then(function(res){ if(!res.ok) return []; return res.json(); })
+ function fetchBlogs(urls){
+  if(!urls.length) return Promise.resolve([]);
+  return Promise.resolve().then(function(){return fetch(urls[0],{cache:'no-store'});})
+   .then(function(res){ if(!res.ok) throw new Error(res.status); return res.json(); })
+   .catch(function(){ return fetchBlogs(urls.slice(1)); });
+ }
+ fetchBlogs(['../data/blogs.json','data/blogs.json'])
   .then(function(list){
    if(!Array.isArray(list)) return [];
    return list.map(normalizeBlog);
   })
   .then(function(autoBlogs){
-   var blogs=localBlogs.slice();
-   autoBlogs.forEach(function(b){ if(!blogs.some(function(x){return x.id===b.id;})) blogs.push(b); });
-   if(!blogs.length){ blogs=[{id:'bl_s1',category:'AI Tools',title:'AI Tools I Learned in Class',date:'15 Jan 2026',excerpt:'A simple guide to the AI tools I explored for chat, video, music and voice.',body:'In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.\n\nWhat I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.\n\nMy tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.',image:''},{id:'bl_s2',category:'Web Development',title:'Building a Gym Website with OpenCode',date:'10 Jan 2026',excerpt:'How I built a gym website with HTML, CSS and JavaScript inside VS Code.',body:'I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.\n\nI started with a simple layout and then improved the design step by step, checking the result in the browser after every change.\n\nThe biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.',image:''},{id:'bl_s3',category:'Game',title:'Making Turbo Race on ai.studio',date:'05 Jan 2026',excerpt:'My experience creating a bike and car racing game using Google AI Studio.',body:'Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.\n\nYou can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.\n\nMaking a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.',image:''}]; }
+   var blogs=mergeBlogs(autoBlogs,localBlogs);
+   if(!blogs.length){ blogs=[{id:'bl_sample_1',category:'AI Tools',title:'AI Tools I Learned in Class',date:'2026-01-15',excerpt:'A simple guide to the AI tools I explored for chat, video, music and voice.',body:'In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.\n\nWhat I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.\n\nMy tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.',image:''},{id:'bl_sample_2',category:'Web Development',title:'Building a Gym Website with OpenCode',date:'2026-01-10',excerpt:'How I built a gym website with HTML, CSS and JavaScript inside VS Code.',body:'I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.\n\nI started with a simple layout and then improved the design step by step, checking the result in the browser after every change.\n\nThe biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.',image:''},{id:'bl_sample_3',category:'Game',title:'Making Turbo Race on ai.studio',date:'2026-01-05',excerpt:'My experience creating a bike and car racing game using Google AI Studio.',body:'Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.\n\nYou can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.\n\nMaking a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.',image:''}]; }
 
    var grid=document.getElementById('blogGrid');
    var filters=document.getElementById('blogFilters');
    var search=document.getElementById('blogSearch');
    var empty=document.getElementById('blogEmpty');
+   blogs.sort(function(a,b){return (Date.parse(b.date)||0)-(Date.parse(a.date)||0);});
    var cats=['All'].concat(Array.from(new Set(blogs.map(function(b){return b.category;}))));
    var curCat='All';
    var curQ='';
@@ -113,7 +127,7 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:40px 6vw}
     empty.style.display=list.length?'none':'block';
     grid.innerHTML=list.map(function(b){
      var imgHtml=b.image?'<img src="'+esc(b.image)+'" alt="'+esc(b.title)+' cover">':'<span>'+esc((b.category||'BLOG').slice(0,1))+'</span>';
-     return '<article class="card"><div class="cover">'+imgHtml+'</div><span class="cat">'+esc(b.category||'Blog')+'</span><h3><a href="post.html?id='+esc(b.id)+'" style="color:inherit">'+esc(b.title)+'</a></h3><p>'+esc(b.excerpt||'')+'</p><div class="meta"><span>'+esc(b.date||'')+'</span><a href="post.html?id='+esc(b.id)+'" class="readmore">Read more <i class="fa-solid fa-arrow-right"></i></a></div></article>';
+     return '<article class="card"><div class="cover">'+imgHtml+'</div><span class="cat">'+esc(b.category||'Blog')+'</span><h3><a href="post.html?id='+esc(b.id)+'" style="color:inherit">'+esc(b.title)+'</a></h3><p>'+esc(b.excerpt||'')+'</p><div class="meta"><span>'+esc((function(d){var x=Date.parse(d||'');return isNaN(x)?String(d||''):new Date(x).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});})(b.date))+(b.readTime?' · '+esc(b.readTime):'')+'</span><a href="post.html?id='+esc(b.id)+'" class="readmore">Read more <i class="fa-solid fa-arrow-right"></i></a></div></article>';
     }).join('');
    }
    filters.innerHTML=cats.map(function(c){return'<button class="'+(c==='All'?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';}).join('');

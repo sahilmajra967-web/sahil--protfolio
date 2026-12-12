@@ -11,8 +11,6 @@
      --------------------------------------------------------- */
   const KEYS = {
     data: 'portfolio_data',
-    messages: 'messages',
-    visitors: 'portfolio_visitors',
     theme: 'admin_theme',
     sidebar: 'admin_sidebar_collapsed',
     blogAgent: 'portfolio_blog_agent'
@@ -27,18 +25,6 @@
   const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
-
-  const truncate = (value, length = 90) => {
-    const text = String(value || '');
-    return text.length > length ? text.slice(0, length).trim() + '…' : text;
-  };
-
-  const formatDate = (value) => {
-    if (!value) return '—';
-    const date = new Date(value);
-    if (isNaN(date.getTime())) return '—';
-    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-  };
 
   function readJSON(key, fallback) {
     try {
@@ -185,28 +171,28 @@
       ],
       blogs: [
         {
-          id: 'bl1', category: 'AI Tools', title: 'AI Tools I Learned in Class',
+          id: 'bl_sample_1', slug: 'ai-tools-i-learned-in-class', category: 'AI Tools', title: 'AI Tools I Learned in Class',
           date: '2026-01-15',
           excerpt: 'A simple guide to the AI tools I explored for chat, video, music and voice.',
           body: 'In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.\n\nWhat I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.\n\nMy tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.',
           image: ''
         },
         {
-          id: 'bl2', category: 'Web Development', title: 'Building a Gym Website with OpenCode',
+          id: 'bl_sample_2', slug: 'building-a-gym-website-with-opencode', category: 'Web Development', title: 'Building a Gym Website with OpenCode',
           date: '2026-01-10',
           excerpt: 'How I built a gym website with HTML, CSS and JavaScript inside VS Code.',
           body: 'I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.\n\nI started with a simple layout and then improved the design step by step, checking the result in the browser after every change.\n\nThe biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.',
           image: ''
         },
         {
-          id: 'bl3', category: 'Game', title: 'Making Turbo Race on ai.studio',
+          id: 'bl_sample_3', slug: 'making-turbo-race-on-ai-studio', category: 'Game', title: 'Making Turbo Race on ai.studio',
           date: '2026-01-05',
           excerpt: 'My experience creating a bike and car racing game using Google AI Studio.',
           body: 'Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.\n\nYou can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.\n\nMaking a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.',
           image: ''
         },
         {
-          id: 'bl4', category: 'Portfolio', title: 'How I Made This Portfolio with AI',
+          id: 'bl_sample_4', slug: 'how-i-made-this-portfolio-with-ai', category: 'Portfolio', title: 'How I Made This Portfolio with AI',
           date: '2026-01-01',
           excerpt: 'From a reference video to a full website with its own admin panel.',
           body: 'I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.\n\nAfter that I kept adding sections one by one: projects, education, AI tools, blogs and even an admin panel so I can edit the content myself.\n\nThe lesson: start with a clear reference, then improve in small steps.',
@@ -242,16 +228,47 @@
     };
   }
 
+  function slugify(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+
+  /* One blog = one slug. Same post can have different ids in different
+     sources (e.g. "bl1" in admin defaults vs "bl_sample_1" in
+     data/blogs.json), so dedupe must key on slug, not id. */
+  function blogKey(blog) {
+    const slug = String((blog && blog.slug) || '').trim().toLowerCase() || slugify(blog && blog.title);
+    return slug || ('id:' + String((blog && blog.id) || ''));
+  }
+
+  /* Later entries win: pass file blogs first, local (admin-edited) blogs
+     last, so the updated admin version is the one kept. */
+  function dedupeBlogs(list) {
+    const byKey = new Map();
+    (list || []).forEach((blog) => {
+      if (blog && typeof blog === 'object') byKey.set(blogKey(blog), blog);
+    });
+    return Array.from(byKey.values());
+  }
+
+  function mergeBlogs(fileBlogs, localBlogs) {
+    return dedupeBlogs([].concat(fileBlogs || [], localBlogs || []));
+  }
+
   function normalizeBlog(blog, index) {
     const b = blog && typeof blog === 'object' ? blog : {};
-    return {
+    const title = String(b.title || 'Untitled blog').trim();
+    return Object.assign({}, b, {
       id: String(b.id || ('bl_' + index + '_' + Date.now())),
+      slug: String(b.slug || '').trim() || slugify(title),
       category: String(b.category || 'Blog').trim(),
-      title: String(b.title || 'Untitled blog').trim(),
-      excerpt: String(b.excerpt || '').trim(),
-      body: String(b.body || '').trim(),
-      image: String(b.image || '')
-    };
+      title: title,
+      excerpt: String(b.excerpt || b.metaDescription || '').trim(),
+      body: String(b.body || b.content || '').trim(),
+      date: String(b.date || b.createdAt || '').trim(),
+      readTime: String(b.readTime || '').trim(),
+      image: String(b.image || b.coverImage || ''),
+      agentGenerated: !!b.agentGenerated
+    });
   }
 
   function normalizeData(raw) {
@@ -281,7 +298,7 @@
       if (!Array.isArray(p.tech)) p.tech = [];
       p.featured = !!p.featured;
     });
-    data.blogs = data.blogs.map(normalizeBlog);
+    data.blogs = dedupeBlogs(data.blogs.map(normalizeBlog));
 
     data.skills.forEach((s) => {
       s.level = Math.max(0, Math.min(100, Number(s.level) || 0));
@@ -297,40 +314,44 @@
       writeJSON(KEYS.data, seed);
       return seed;
     }
-    return normalizeData(raw);
+    const cleaned = normalizeData(raw);
+    writeJSON(KEYS.data, cleaned);
+    return cleaned;
+  }
+
+  /* Merge data/blogs.json (the shared source) with localStorage blogs.
+     Admin-edited copies win over file copies with the same slug.
+     Runs on boot; silently keeps local blogs on file:// or offline. */
+  function fetchFileBlogs() {
+    const urls = ['../data/blogs.json', '../../data/blogs.json', 'data/blogs.json'];
+    function attempt(i) {
+      if (i >= urls.length) return Promise.resolve([]);
+      return Promise.resolve()
+        .then(() => fetch(urls[i], { cache: 'no-store' }))
+        .then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
+        .then((list) => (Array.isArray(list) ? list.map(normalizeBlog) : []))
+        .catch(() => attempt(i + 1));
+    }
+    return attempt(0);
+  }
+
+  function syncBlogsFromFile() {
+    return fetchFileBlogs().then((fileBlogs) => {
+      if (!fileBlogs.length) return;
+      const merged = mergeBlogs(fileBlogs, state.data.blogs);
+      const changed = JSON.stringify(merged) !== JSON.stringify(state.data.blogs);
+      state.data.blogs = merged;
+      saveData();
+      if (changed) render();
+    }).catch(() => { /* localStorage blogs remain the source */ });
   }
 
   function saveData() {
     writeJSON(KEYS.data, state.data);
   }
 
-  function loadMessages() {
-    const raw = readJSON(KEYS.messages, []);
-    return Array.isArray(raw) ? raw : [];
-  }
-
-  function saveMessages() {
-    writeJSON(KEYS.messages, state.messages);
-  }
-
   function saveAgentConfig() {
     writeJSON(KEYS.blogAgent, state.data.blogAgent);
-  }
-
-  function getVisitors() {
-    let visitors = readJSON(KEYS.visitors, null);
-    if (!visitors || !Array.isArray(visitors.days)) {
-      visitors = { total: 128, days: [12, 18, 9, 24, 16, 21, 14] };
-    }
-    visitors.days = visitors.days.slice(-7).map(Number);
-    while (visitors.days.length < 7) visitors.days.unshift(0);
-    if (!sessionStorage.getItem('admin_visit_counted')) {
-      visitors.total = Number(visitors.total || 0) + 1 + Math.floor(Math.random() * 4);
-      visitors.days[visitors.days.length - 1] += 1;
-      writeJSON(KEYS.visitors, visitors);
-      sessionStorage.setItem('admin_visit_counted', '1');
-    }
-    return visitors;
   }
 
   /* ---------------------------------------------------------
@@ -661,15 +682,6 @@
     { key: 'featured', label: 'featured', value: (p) => (p.featured ? 'true' : 'false') }
   ];
 
-  const MESSAGE_COLUMNS = [
-    { key: 'name', label: 'name' },
-    { key: 'email', label: 'email' },
-    { key: 'subject', label: 'subject' },
-    { key: 'message', label: 'message' },
-    { key: 'date', label: 'date' },
-    { key: 'read', label: 'read', value: (m) => (m.read ? 'true' : 'false') }
-  ];
-
   function importProjectsJSON(text) {
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) { return toast('That JSON file is not valid.', 'error'); }
@@ -712,50 +724,11 @@
     };
   }
 
-  function importMessagesJSON(text) {
-    let parsed;
-    try { parsed = JSON.parse(text); } catch (e) { return toast('That JSON file is not valid.', 'error'); }
-    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.messages) ? parsed.messages : null);
-    if (!list) return toast('JSON must contain a messages array.', 'error');
-    list.forEach((item) => {
-      if (!item || (!item.message && !item.email)) return;
-      state.messages.unshift(normalizeMessage(item));
-    });
-    saveMessages();
-    toast('Imported ' + list.length + ' message(s).');
-    render();
-  }
-
-  function importMessagesCSV(text) {
-    const rows = csvToObjects(text);
-    if (!rows.length) return toast('That CSV file has no rows.', 'error');
-    rows.forEach((row) => {
-      if (!row.message && !row.email) return;
-      state.messages.unshift(normalizeMessage(row));
-    });
-    saveMessages();
-    toast('Imported ' + rows.length + ' message(s).');
-    render();
-  }
-
-  function normalizeMessage(item) {
-    return {
-      id: item.id || uid('msg'),
-      name: String(item.name || 'Unknown').trim(),
-      email: String(item.email || '').trim(),
-      subject: String(item.subject || '').trim(),
-      message: String(item.message || '').trim(),
-      date: item.date || new Date().toISOString(),
-      read: item.read === true || item.read === 'true' || item.read === '1'
-    };
-  }
-
   /* ---------------------------------------------------------
      6. App state, routing & chrome
      --------------------------------------------------------- */
   const state = {
     data: loadData(),
-    messages: loadMessages(),
     page: 'dashboard'
   };
 
@@ -764,17 +737,12 @@
     hero: { title: 'Hero / About', subtitle: 'Edit the first thing visitors see', render: renderHero },
     projects: { title: 'Projects', subtitle: 'Add, edit and feature your work', render: renderProjects },
     skills: { title: 'Skills', subtitle: 'Manage your technical skill set', render: renderSkills },
-    timeline: { title: 'Experience / Education', subtitle: 'Keep your journey up to date', render: renderTimeline },
-    services: { title: 'Services', subtitle: 'What you offer to clients', render: renderServices },
-    testimonials: { title: 'Testimonials', subtitle: 'Reviews and kind words', render: renderTestimonials },
-    blogs: { title: 'Blogs', subtitle: 'Write and manage your blog posts', render: renderBlogs },
+    blogs: { title: 'All Blogs', subtitle: 'Write and manage your blog posts', render: renderBlogs },
+    blogAgent: { title: 'Blog Agent', subtitle: 'AI blog agent — topics, auto mode and one-click generation', render: renderBlogAgent },
+    profile: { title: 'Profile', subtitle: 'Name, photo, resume link and about text', render: renderProfile },
     autoBlog: { title: 'Auto Blog', subtitle: 'AI-powered automatic blog generation', render: renderAutoBlog },
-    messages: { title: 'Messages', subtitle: 'Enquiries from your contact form', render: renderMessages },
-    backup: { title: 'Backup & Restore', subtitle: 'Export, restore or reset your portfolio data', render: renderBackup },
     settings: { title: 'Settings', subtitle: 'Contact, social links, SEO and security', render: renderSettings }
   };
-
-  let chartInstance = null;
 
   function currentPage() {
     const hash = window.location.hash.replace('#', '').trim();
@@ -784,14 +752,6 @@
   function navigate(page) {
     if (currentPage() === page) { render(); return; }
     window.location.hash = page;
-  }
-
-  function updateUnreadBadge() {
-    const badge = $('#unreadBadge');
-    if (!badge) return;
-    const unread = state.messages.filter((m) => !m.read).length;
-    badge.textContent = unread;
-    badge.hidden = unread === 0;
   }
 
   function render() {
@@ -806,12 +766,6 @@
       button.classList.toggle('is-active', button.dataset.page === page);
     });
 
-    updateUnreadBadge();
-
-    if (chartInstance) {
-      chartInstance.destroy();
-      chartInstance = null;
-    }
 
     const view = $('#view');
     view.innerHTML = '';
@@ -867,31 +821,29 @@
 
   function renderDashboard(view) {
     const data = state.data;
-    const messages = state.messages;
-    const unread = messages.filter((m) => !m.read).length;
-    const visitors = getVisitors();
 
     const stats = [
       { label: 'Total Projects', value: data.projects.length, icon: 'fa-diagram-project', tone: 'violet', sub: data.projects.filter((p) => p.featured).length + ' featured' },
       { label: 'Total Skills', value: data.skills.length, icon: 'fa-chart-simple', tone: 'teal', sub: 'Across ' + new Set(data.skills.map((s) => s.category)).size + ' categories' },
-      { label: 'Unread Messages', value: unread, icon: 'fa-envelope-open-text', tone: 'rose', sub: messages.length + ' total messages' },
-      { label: 'Total Visitors', value: Number(visitors.total || 0).toLocaleString('en-IN'), icon: 'fa-users', tone: 'amber', sub: 'Dummy analytics' }
+      { label: 'Total Blogs', value: data.blogs.length, icon: 'fa-newspaper', tone: 'rose', sub: data.blogs.filter((b) => b.agentGenerated).length + ' auto-generated' },
+      { label: 'Auto Blogs', value: data.blogs.filter((b) => b.agentGenerated).length, icon: 'fa-robot', tone: 'amber', sub: 'AI-generated posts' }
     ];
 
-    const recent = messages
-      .slice()
+    const fmtBlogDate = (d) => {
+      const parsed = Date.parse(d || '');
+      return isNaN(parsed) ? String(d || '—') : new Date(parsed).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+    const latestBlogs = data.blogs.slice()
       .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
-      .slice(0, 4);
-
-    const recentMessagesHtml = recent.length ? recent.map((m) => `
-      <div class="mini-item ${m.read ? '' : 'is-unread'}">
-        <span class="mini-avatar">${esc(String(m.name || '?').slice(0, 1).toUpperCase())}</span>
+      .slice(0, 5);
+    const latestBlogsHtml = latestBlogs.length ? latestBlogs.map((b) => `
+      <div class="mini-item">
+        <span class="mini-avatar">${esc(String(b.category || 'B').slice(0, 1).toUpperCase())}</span>
         <div class="mini-text">
-          <div class="mini-line"><strong>${esc(m.name || 'Unknown')}</strong><time>${esc(formatDate(m.date))}</time></div>
-          <small>${esc(m.subject || 'No subject')}</small>
-          <p>${esc(truncate(m.message, 70))}</p>
+          <div class="mini-line"><strong>${esc(b.title)}</strong><time>${esc(fmtBlogDate(b.date))}</time></div>
+          <small>${esc(b.category || 'Blog')}</small>
         </div>
-      </div>`).join('') : emptyState('fa-envelope', 'No messages yet', 'Messages from your portfolio contact form will appear here.');
+      </div>`).join('') : emptyState('fa-newspaper', 'No blogs yet', 'Add your first blog from All Blogs.');
 
     const projectRows = data.projects.length ? data.projects.slice(0, 5).map((p) => `
       <tr>
@@ -916,19 +868,12 @@
       <div class="grid-2">
         <section class="card">
           <div class="card-head">
-            <div><h2>Visitors</h2><p>Last 7 days · demo data</p></div>
-            <span class="badge badge-soft"><i class="fa-solid fa-chart-line"></i> Chart.js</span>
+            <div><h2>Latest blogs</h2><p>Your newest posts</p></div>
+            <button class="btn btn-ghost btn-sm" data-goto="blogs">View all <i class="fa-solid fa-arrow-right"></i></button>
           </div>
-          <div class="chart-box"><canvas id="visitorChart"></canvas></div>
+          <div class="mini-list">${latestBlogsHtml}</div>
         </section>
 
-        <section class="card">
-          <div class="card-head">
-            <div><h2>Recent messages</h2><p>${unread} unread</p></div>
-            <button class="btn btn-ghost btn-sm" data-goto="messages">View all <i class="fa-solid fa-arrow-right"></i></button>
-          </div>
-          <div class="mini-list">${recentMessagesHtml}</div>
-        </section>
       </div>
 
       <div class="grid-2">
@@ -948,10 +893,9 @@
         <section class="card">
           <div class="card-head"><div><h2>Quick actions</h2><p>Jump straight in</p></div></div>
           <div class="quick-actions">
-            <button class="quick-action" data-goto="hero"><i class="fa-solid fa-user-astronaut"></i><span>Edit hero</span></button>
+            <button class="quick-action" data-goto="profile"><i class="fa-solid fa-user"></i><span>Edit profile</span></button>
             <button class="quick-action" data-goto="projects"><i class="fa-solid fa-plus"></i><span>Add project</span></button>
-            <button class="quick-action" data-goto="messages"><i class="fa-solid fa-envelope"></i><span>Read messages</span></button>
-            <button class="quick-action" data-goto="backup"><i class="fa-solid fa-database"></i><span>Backup data</span></button>
+            <button class="quick-action" data-goto="blogs"><i class="fa-solid fa-newspaper"></i><span>Write a blog</span></button>
             <button class="quick-action" data-goto="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
           </div>
         </section>
@@ -962,67 +906,19 @@
       button.addEventListener('click', () => navigate(button.dataset.goto));
     });
 
-    initVisitorChart(visitors.days);
-  }
-
-  function initVisitorChart(days) {
-    const canvas = $('#visitorChart');
-    if (!canvas || typeof Chart === 'undefined') return;
-
-    const styles = getComputedStyle(document.documentElement);
-    const textColor = styles.getPropertyValue('--muted').trim() || '#6b7280';
-    const gridColor = styles.getPropertyValue('--chart-grid').trim() || 'rgba(107,114,128,.15)';
-
-    const labels = ['6d', '5d', '4d', '3d', '2d', 'Yesterday', 'Today'];
-
-    chartInstance = new Chart(canvas, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [{
-          label: 'Visitors',
-          data: days,
-          borderColor: '#7c3aed',
-          backgroundColor: 'rgba(124,58,237,.14)',
-          pointBackgroundColor: '#7c3aed',
-          pointBorderColor: '#fff',
-          pointRadius: 4,
-          pointHoverRadius: 6,
-          borderWidth: 2.5,
-          fill: true,
-          tension: 0.4
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#111827',
-            padding: 10,
-            cornerRadius: 8,
-            displayColors: false
-          }
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: textColor, font: { size: 11 } }
-          },
-          y: {
-            beginAtZero: true,
-            grid: { color: gridColor },
-            ticks: { color: textColor, font: { size: 11 }, precision: 0 }
-          }
-        }
-      }
-    });
   }
 
   /* ---------------------------------------------------------
      8. Hero / About
      --------------------------------------------------------- */
+  /* Profile page = the hero/about editor (name, title, tagline, photo,
+     resume link, about text) under a Profile heading. */
+  function renderProfile(view) {
+    renderHero(view);
+    view.insertAdjacentHTML('afterbegin',
+      '<section class="card"><div class="card-head"><div><h2>Your profile</h2><p>Edit your name, photo, resume link and about text below. Social links (LinkedIn, Instagram, YouTube, Facebook, WhatsApp) live in Settings.</p></div></div></section>');
+  }
+
   function renderHero(view) {
     const hero = state.data.hero;
 
@@ -1325,296 +1221,11 @@
   }
 
   /* ---------------------------------------------------------
-     11. Experience / Education timeline
-     --------------------------------------------------------- */
-  function renderTimeline(view) {
-    const items = state.data.timeline;
-
-    function column(type, title, icon) {
-      const list = items.filter((item) => item.type === type);
-      return `
-        <section class="card">
-          <div class="card-head">
-            <div><h2><i class="fa-solid ${icon}"></i> ${title}</h2><p>${list.length} entr${list.length === 1 ? 'y' : 'ies'}</p></div>
-            <button class="btn btn-ghost btn-sm" data-add-timeline="${type}"><i class="fa-solid fa-plus"></i> Add</button>
-          </div>
-          ${list.length ? `<div class="timeline-list">${list.map((item) => `
-            <article class="timeline-item">
-              <div class="timeline-year">${esc(item.year || '—').replace(/\n/g, '<br>')}</div>
-              <div class="timeline-body">
-                <div class="timeline-top">
-                  <h3>${esc(item.title)}</h3>
-                  <div class="row-actions">
-                    <button class="icon-btn sm" data-edit-timeline="${esc(item.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                    <button class="icon-btn sm danger" data-delete-timeline="${esc(item.id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
-                  </div>
-                </div>
-                ${item.org ? `<span class="timeline-org">${esc(item.org)}</span>` : ''}
-                <p>${esc(item.description || '')}</p>
-              </div>
-            </article>`).join('')}</div>` : emptyState('fa-timeline', 'Nothing here yet', 'Add your first entry to build your timeline.')}
-        </section>`;
-    }
-
-    view.innerHTML = `
-      <div class="page-actions">
-        <span class="count-pill">${items.length} entries</span>
-      </div>
-      <div class="grid-2">
-        ${column('experience', 'Experience', 'fa-briefcase')}
-        ${column('education', 'Education', 'fa-graduation-cap')}
-      </div>
-    `;
-
-    view.querySelectorAll('[data-add-timeline]').forEach((button) => {
-      button.addEventListener('click', () => openTimelineModal(null, button.dataset.addTimeline));
-    });
-    view.querySelectorAll('[data-edit-timeline]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const item = state.data.timeline.find((t) => t.id === button.dataset.editTimeline);
-        if (item) openTimelineModal(item, item.type);
-      });
-    });
-    view.querySelectorAll('[data-delete-timeline]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const item = state.data.timeline.find((t) => t.id === button.dataset.deleteTimeline);
-        if (!item) return;
-        if (!window.confirm(`Delete “${item.title}”?`)) return;
-        state.data.timeline = state.data.timeline.filter((t) => t.id !== item.id);
-        saveData();
-        toast('Entry deleted.', 'info');
-        render();
-      });
-    });
-  }
-
-  function openTimelineModal(entry, defaultType) {
-    const isNew = !entry;
-    const item = entry || {
-      type: defaultType || 'experience', title: '', org: '', year: '', description: ''
-    };
-
-    const body = `
-      <div class="grid-2 tight">
-        ${field({
-          name: 'type', label: 'Section', type: 'select', value: item.type,
-          options: [{ value: 'experience', label: 'Experience' }, { value: 'education', label: 'Education' }]
-        })}
-        ${field({ name: 'year', label: 'Year(s)', value: item.year, placeholder: '2026 → Present', help: 'Use a new line for two rows.' })}
-      </div>
-      ${field({ name: 'title', label: 'Title', value: item.title, required: true, placeholder: 'Frontend Web Developer' })}
-      ${field({ name: 'org', label: 'Company / College', value: item.org, placeholder: 'Self Projects' })}
-      ${field({ name: 'description', label: 'Description', type: 'textarea', value: item.description, rows: 3, full: true })}
-    `;
-
-    openModal(isNew ? 'Add Timeline Entry' : 'Edit Timeline Entry', body, (form) => {
-      const values = formValues(form);
-      const errors = {};
-      if (!values.title.trim()) errors.title = 'Title is required.';
-      if (Object.keys(errors).length) return showErrors(form, errors);
-
-      const saved = {
-        id: item.id || uid('tl'),
-        type: values.type === 'education' ? 'education' : 'experience',
-        title: values.title.trim(),
-        org: values.org.trim(),
-        year: values.year.replace(/\r/g, '').trim(),
-        description: values.description.trim()
-      };
-
-      const index = state.data.timeline.findIndex((t) => t.id === saved.id);
-      if (index > -1) state.data.timeline[index] = saved;
-      else state.data.timeline.push(saved);
-
-      saveData();
-      closeModal();
-      toast(isNew ? 'Entry added.' : 'Entry updated.');
-      render();
-    }, isNew ? 'Add entry' : 'Save changes');
-  }
-
-  /* ---------------------------------------------------------
-     12. Services
-     --------------------------------------------------------- */
-  function renderServices(view) {
-    const services = state.data.services;
-
-    const cards = services.length ? services.map((service) => `
-      <article class="service-card">
-        <div class="service-icon">${service.icon ? (/^fa/.test(service.icon) ? `<i class="${esc(service.icon)}"></i>` : esc(service.icon)) : '<i class="fa-solid fa-wand-magic-sparkles"></i>'}</div>
-        <div class="service-top">
-          <h3>${esc(service.title)}</h3>
-          <div class="row-actions">
-            <button class="icon-btn sm" data-edit-service="${esc(service.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
-            <button class="icon-btn sm danger" data-delete-service="${esc(service.id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-        </div>
-        <p>${esc(service.description)}</p>
-      </article>`).join('') : emptyState('fa-layer-group', 'No services yet', 'Add the services you offer.');
-
-    view.innerHTML = `
-      <div class="page-actions">
-        <span class="count-pill">${services.length} service${services.length === 1 ? '' : 's'}</span>
-        <button class="btn btn-primary btn-sm" id="addService"><i class="fa-solid fa-plus"></i> Add service</button>
-      </div>
-      <div class="service-grid">${cards}</div>
-    `;
-
-    $('#addService', view).addEventListener('click', () => openServiceModal(null));
-
-    view.querySelectorAll('[data-edit-service]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const service = state.data.services.find((s) => s.id === button.dataset.editService);
-        if (service) openServiceModal(service);
-      });
-    });
-    view.querySelectorAll('[data-delete-service]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const service = state.data.services.find((s) => s.id === button.dataset.deleteService);
-        if (!service) return;
-        if (!window.confirm(`Delete service “${service.title}”?`)) return;
-        state.data.services = state.data.services.filter((s) => s.id !== service.id);
-        saveData();
-        toast('Service deleted.', 'info');
-        render();
-      });
-    });
-  }
-
-  function openServiceModal(service) {
-    const isNew = !service;
-    const item = service || { title: '', icon: '✨', description: '' };
-
-    const body = `
-      ${field({ name: 'title', label: 'Title', value: item.title, required: true, placeholder: 'Web Development' })}
-      ${field({ name: 'icon', label: 'Icon', value: item.icon, placeholder: 'fa-solid fa-code or 💻', help: 'Font Awesome class or an emoji.' })}
-      ${field({ name: 'description', label: 'Short description', type: 'textarea', value: item.description, rows: 3, required: true, full: true })}
-    `;
-
-    openModal(isNew ? 'Add Service' : 'Edit Service', body, (form) => {
-      const values = formValues(form);
-      const errors = {};
-      if (!values.title.trim()) errors.title = 'Title is required.';
-      if (!values.description.trim()) errors.description = 'Description is required.';
-      if (Object.keys(errors).length) return showErrors(form, errors);
-
-      const saved = {
-        id: item.id || uid('sv'),
-        title: values.title.trim(),
-        icon: values.icon.trim(),
-        description: values.description.trim()
-      };
-
-      const index = state.data.services.findIndex((s) => s.id === saved.id);
-      if (index > -1) state.data.services[index] = saved;
-      else state.data.services.push(saved);
-
-      saveData();
-      closeModal();
-      toast(isNew ? 'Service added.' : 'Service updated.');
-      render();
-    }, isNew ? 'Add service' : 'Save changes');
-  }
-
-  /* ---------------------------------------------------------
-     13. Testimonials
-     --------------------------------------------------------- */
-  function renderTestimonials(view) {
-    const testimonials = state.data.testimonials;
-
-    const cards = testimonials.length ? testimonials.map((item) => `
-      <article class="testimonial-card">
-        <div class="testimonial-head">
-          <div class="testimonial-avatar" ${item.photo ? `style="background-image:url('${String(item.photo).replace(/'/g, '%27')}')"` : `style="background:${esc(item.color || '#7c3aed')}"`}>
-            ${item.photo ? '' : esc(String(item.name || '?').slice(0, 1).toUpperCase())}
-          </div>
-          <div>
-            <strong>${esc(item.name)}</strong>
-            <small>${esc(item.role || 'Client')}</small>
-          </div>
-          <div class="row-actions">
-            <button class="icon-btn sm" data-edit-testimonial="${esc(item.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
-            <button class="icon-btn sm danger" data-delete-testimonial="${esc(item.id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-        </div>
-        <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-        <p>${esc(item.review)}</p>
-      </article>`).join('') : emptyState('fa-comment-dots', 'No testimonials yet', 'Add reviews to build trust with visitors.');
-
-    view.innerHTML = `
-      <div class="page-actions">
-        <span class="count-pill">${testimonials.length} testimonial${testimonials.length === 1 ? '' : 's'}</span>
-        <button class="btn btn-primary btn-sm" id="addTestimonial"><i class="fa-solid fa-plus"></i> Add testimonial</button>
-      </div>
-      <div class="testimonial-grid">${cards}</div>
-    `;
-
-    $('#addTestimonial', view).addEventListener('click', () => openTestimonialModal(null));
-
-    view.querySelectorAll('[data-edit-testimonial]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const item = state.data.testimonials.find((t) => t.id === button.dataset.editTestimonial);
-        if (item) openTestimonialModal(item);
-      });
-    });
-    view.querySelectorAll('[data-delete-testimonial]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const item = state.data.testimonials.find((t) => t.id === button.dataset.deleteTestimonial);
-        if (!item) return;
-        if (!window.confirm(`Delete testimonial from “${item.name}”?`)) return;
-        state.data.testimonials = state.data.testimonials.filter((t) => t.id !== item.id);
-        saveData();
-        toast('Testimonial deleted.', 'info');
-        render();
-      });
-    });
-  }
-
-  function openTestimonialModal(testimonial) {
-    const isNew = !testimonial;
-    const item = testimonial || { name: '', role: '', photo: '', review: '', color: '#7c3aed' };
-
-    const body = `
-      <div class="grid-2 tight">
-        ${field({ name: 'name', label: 'Name', value: item.name, required: true, placeholder: 'Rahul Sharma' })}
-        ${field({ name: 'role', label: 'Role', value: item.role, placeholder: 'Client / Team Lead' })}
-      </div>
-      ${imageField('photo', 'Photo (optional)', item.photo)}
-      ${field({ name: 'review', label: 'Review', type: 'textarea', value: item.review, rows: 4, required: true, full: true })}
-    `;
-
-    openModal(isNew ? 'Add Testimonial' : 'Edit Testimonial', body, (form) => {
-      const values = formValues(form);
-      const errors = {};
-      if (!values.name.trim()) errors.name = 'Name is required.';
-      if (!values.review.trim()) errors.review = 'Review is required.';
-      if (Object.keys(errors).length) return showErrors(form, errors);
-
-      const saved = {
-        id: item.id || uid('tm'),
-        name: values.name.trim(),
-        role: values.role.trim() || 'Client',
-        photo: values.photo,
-        review: values.review.trim(),
-        color: item.color || '#7c3aed'
-      };
-
-      const index = state.data.testimonials.findIndex((t) => t.id === saved.id);
-      if (index > -1) state.data.testimonials[index] = saved;
-      else state.data.testimonials.push(saved);
-
-      saveData();
-      closeModal();
-      toast(isNew ? 'Testimonial added.' : 'Testimonial updated.');
-      render();
-    }, isNew ? 'Add testimonial' : 'Save changes');
-  }
-
-  /* ---------------------------------------------------------
      13b. Blogs
      --------------------------------------------------------- */
   function renderBlogs(view) {
     const blogs = state.data.blogs;
+    const postBase = window.location.pathname.indexOf('/Sahil_Portfolio/admin') > -1 ? '../post.html' : '../Sahil_Portfolio/post.html';
 
     const cards = blogs.length ? blogs.map((item, index) => `
       <article class="project-card">
@@ -1630,7 +1241,7 @@
               <button class="icon-btn sm danger" data-delete-blog="${esc(item.id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           </div>
-          <h3><a href="../Sahil_Portfolio/post.html?id=${esc(item.id)}" target="_blank" rel="noopener" style="color:inherit">${esc(item.title)}</a></h3>
+          <h3><a href="${postBase}?id=${esc(item.id)}" target="_blank" rel="noopener" style="color:inherit">${esc(item.title)}</a></h3>
           <p>${esc(item.excerpt || 'No excerpt yet.')}</p>
         </div>
       </article>`).join('') : emptyState('fa-newspaper', 'No blogs yet', 'Click “Add blog” to publish your first post.');
@@ -1693,6 +1304,8 @@
 
       const saved = {
         id: item.id || uid('bl'),
+        slug: item.slug || slugify(item.title || values.title),
+        agentGenerated: !!item.agentGenerated,
         category: values.category.trim() || 'Blog',
         title: values.title.trim(),
         date: values.date.trim(),
@@ -1769,6 +1382,7 @@
       id: 'bl_agent_' + dateStr + '_' + Math.random().toString(36).slice(2, 6),
       category: tmpl.category,
       title: fill(tmpl.title, { tool: tool, project: project }),
+      slug: slugify(fill(tmpl.title, { tool: tool, project: project })),
       excerpt: fill(tmpl.excerpt, { tool: tool, project: project }),
       body: fill(tmpl.body, { tool: tool, project: project }),
       image: '',
@@ -1870,6 +1484,7 @@
      14c. Auto Blog - GitHub Actions + Gemini API
      --------------------------------------------------------- */
   function renderAutoBlog(view) {
+    const postBase = window.location.pathname.indexOf('/Sahil_Portfolio/admin') > -1 ? '../post.html' : '../Sahil_Portfolio/post.html';
     const agent = state.data.blogAgent || defaultAgentConfig();
     const blogs = state.data.blogs || [];
     const totalBlogs = blogs.length;
@@ -1931,7 +1546,7 @@
         <div class="card-head"><div><h2>Recent Auto-Generated Blogs</h2><p>Blogs created by the agent (local + GitHub Actions).</p></div></div>
         <div class="project-grid" id="autoBlogGeneratedList">
           ${blogs.filter(b => b.agentGenerated).slice(0, 10).map(function (b) {
-            return '<article class="project-card"><div class="project-body"><div class="project-top"><span class="badge">' + esc(b.category || 'Blog') + '</span></div><h3><a href="../Sahil_Portfolio/post.html?id=' + esc(b.id) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(b.title) + '</a></h3><p>' + esc(b.date || '') + '</p></div></article>';
+            return '<article class="project-card"><div class="project-body"><div class="project-top"><span class="badge">' + esc(b.category || 'Blog') + '</span></div><h3><a href="' + postBase + '?id=' + esc(b.id) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(b.title) + '</a></h3><p>' + esc(b.date || '') + '</p></div></article>';
           }).join('') || emptyState('fa-robot', 'No auto blogs yet', 'Generate your first blog using the button above or wait for GitHub Actions.')}
         </div>
       </section>
@@ -2009,92 +1624,6 @@
   }
 
   /* ---------------------------------------------------------
-     14. Messages
-     --------------------------------------------------------- */
-  function renderMessages(view) {
-    const messages = state.messages
-      .slice()
-      .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-    const unread = messages.filter((m) => !m.read).length;
-
-    const cards = messages.length ? messages.map((message) => `
-      <article class="message-card ${message.read ? '' : 'is-unread'}">
-        <div class="message-head">
-          <span class="message-avatar">${esc(String(message.name || '?').slice(0, 1).toUpperCase())}</span>
-          <div class="message-meta">
-            <strong>${esc(message.name || 'Unknown')}</strong>
-            ${message.email ? `<a href="mailto:${esc(message.email)}">${esc(message.email)}</a>` : '<small>No email</small>'}
-          </div>
-          <time>${esc(formatDate(message.date))}</time>
-          <span class="badge ${message.read ? '' : 'badge-new'}">${message.read ? 'Read' : 'New'}</span>
-        </div>
-        ${message.subject ? `<h3>${esc(message.subject)}</h3>` : ''}
-        <p class="message-body">${esc(message.message || '')}</p>
-        <div class="message-actions">
-          <button class="btn btn-ghost btn-sm" data-toggle-read="${esc(message.id)}">
-            <i class="fa-regular ${message.read ? 'fa-envelope' : 'fa-envelope-open'}"></i>
-            ${message.read ? 'Mark as unread' : 'Mark as read'}
-          </button>
-          ${message.email ? `<a class="btn btn-ghost btn-sm" href="mailto:${esc(message.email)}?subject=${encodeURIComponent('Re: ' + (message.subject || 'Your message'))}"><i class="fa-solid fa-reply"></i> Reply by email</a>` : ''}
-          <button class="btn btn-danger-soft btn-sm" data-delete-message="${esc(message.id)}"><i class="fa-solid fa-trash-can"></i> Delete</button>
-        </div>
-      </article>`).join('') : emptyState('fa-inbox', 'Inbox is empty', 'Messages sent from your portfolio contact form will show up here.');
-
-    view.innerHTML = `
-      <div class="page-actions">
-        <div class="page-actions-left">
-          <span class="count-pill">${messages.length} message${messages.length === 1 ? '' : 's'}</span>
-          ${unread ? `<span class="badge badge-new">${unread} unread</span>` : ''}
-        </div>
-        <div class="page-actions-right">
-          <button class="btn btn-ghost btn-sm" id="exportMessagesJSON"><i class="fa-solid fa-file-arrow-down"></i> JSON</button>
-          <button class="btn btn-ghost btn-sm" id="exportMessagesCSV"><i class="fa-solid fa-file-csv"></i> CSV</button>
-          <button class="btn btn-ghost btn-sm" id="importMessages"><i class="fa-solid fa-file-arrow-up"></i> Import</button>
-          <button class="btn btn-ghost btn-sm" id="markAllRead" ${unread ? '' : 'disabled'}><i class="fa-solid fa-envelope-open"></i> Mark all read</button>
-        </div>
-      </div>
-      <div class="message-list">${cards}</div>
-    `;
-
-    $('#exportMessagesJSON', view).addEventListener('click', () => exportJSON('messages.json', state.messages));
-    $('#exportMessagesCSV', view).addEventListener('click', () => exportCSV('messages.csv', state.messages, MESSAGE_COLUMNS));
-    $('#importMessages', view).addEventListener('click', () => {
-      pickFile('.json,.csv', (text, file) => {
-        if (/\.csv$/i.test(file.name)) importMessagesCSV(text);
-        else importMessagesJSON(text);
-      });
-    });
-    $('#markAllRead', view).addEventListener('click', () => {
-      state.messages.forEach((message) => { message.read = true; });
-      saveMessages();
-      toast('All messages marked as read.');
-      render();
-    });
-
-    view.querySelectorAll('[data-toggle-read]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const message = state.messages.find((m) => m.id === button.dataset.toggleRead);
-        if (!message) return;
-        message.read = !message.read;
-        saveMessages();
-        render();
-      });
-    });
-
-    view.querySelectorAll('[data-delete-message]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const message = state.messages.find((m) => m.id === button.dataset.deleteMessage);
-        if (!message) return;
-        if (!window.confirm(`Delete the message from “${message.name || message.email || 'this visitor'}”?`)) return;
-        state.messages = state.messages.filter((m) => m.id !== message.id);
-        saveMessages();
-        toast('Message deleted.', 'info');
-        render();
-      });
-    });
-  }
-
-  /* ---------------------------------------------------------
      15. Settings
      --------------------------------------------------------- */
   function renderSettings(view) {
@@ -2134,7 +1663,7 @@
       </form>
 
       <section class="card">
-        <div class="card-head"><div><h2>Change admin password</h2><p>Used for the admin login only</p></div><span class="badge badge-soft"><i class="fa-solid fa-lock"></i> Security</span></div>
+        <div class="card-head"><div><h2>Change admin password</h2><p>Stored only as a SHA-256 hash in this browser — never in plain text</p></div><span class="badge badge-soft"><i class="fa-solid fa-lock"></i> Security</span></div>
         <form id="passwordForm" class="stack-tight" novalidate>
           <div class="grid-3 tight">
             ${field({ name: 'current', label: 'Current password', type: 'password', required: true, placeholder: 'Current password' })}
@@ -2181,214 +1710,22 @@
     });
 
     const passwordForm = $('#passwordForm', view);
-    passwordForm.addEventListener('submit', (event) => {
+    passwordForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const values = formValues(passwordForm);
       const errors = {};
       if (!values.current) errors.current = 'Enter your current password.';
-      else if (values.current !== Auth.getPassword()) errors.current = 'Current password is incorrect.';
+      else if (!(await Auth.verifyPassword(values.current))) errors.current = 'Current password is incorrect.';
       if (!values.next) errors.next = 'Enter a new password.';
       else if (values.next.length < 6) errors.next = 'Password must be at least 6 characters.';
       if (values.confirm !== values.next) errors.confirm = 'Passwords do not match.';
       if (Object.keys(errors).length) return showErrors(passwordForm, errors);
 
-      if (!Auth.setPassword(values.next)) return toast('Could not save the new password.', 'error');
+      if (!(await Auth.setPassword(values.next))) return toast('Could not save the new password.', 'error');
       clearErrors(passwordForm);
       passwordForm.reset();
       toast('Admin password updated.');
     });
-  }
-
-  /* ---------------------------------------------------------
-     16. Backup & Restore
-     --------------------------------------------------------- */
-  const BACKUP_APP = 'sahil-portfolio';
-  const BACKUP_VERSION = 1;
-  const STORAGE_LIMIT = 5 * 1024 * 1024;
-
-  function formatBytes(bytes) {
-    const value = Number(bytes) || 0;
-    if (value < 1024) return value + ' B';
-    if (value < 1024 * 1024) return (value / 1024).toFixed(1) + ' KB';
-    return (value / (1024 * 1024)).toFixed(2) + ' MB';
-  }
-
-  function storageUsage() {
-    let bytes = 0;
-    [KEYS.data, KEYS.messages].forEach((key) => {
-      try {
-        const raw = localStorage.getItem(key);
-        if (raw) bytes += new Blob([raw]).size;
-      } catch (e) { /* ignore */ }
-    });
-    return bytes;
-  }
-
-  function collectBackup() {
-    return {
-      app: BACKUP_APP,
-      version: BACKUP_VERSION,
-      exportedAt: new Date().toISOString(),
-      data: state.data,
-      messages: state.messages
-    };
-  }
-
-  function backupFilename() {
-    const now = new Date();
-    const stamp = [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, '0'),
-      String(now.getDate()).padStart(2, '0')
-    ].join('-');
-    return 'portfolio-backup-' + stamp + '.json';
-  }
-
-  function exportBackup() {
-    exportJSON(backupFilename(), collectBackup());
-  }
-
-  function restoreBackup(payload) {
-    if (!payload || typeof payload !== 'object') {
-      return toast('This file does not look like a portfolio backup.', 'error');
-    }
-
-    let data = null;
-    let messages = null;
-
-    if (payload.data && typeof payload.data === 'object') data = payload.data;
-    else if (Array.isArray(payload.projects) || payload.hero || payload.settings) data = payload;
-
-    if (Array.isArray(payload.messages)) messages = payload.messages;
-    else if (Array.isArray(payload) && payload.some((item) => item && typeof item === 'object' && 'message' in item)) {
-      messages = payload;
-    }
-
-    if (!data && !messages) {
-      return toast('No portfolio data found in this file.', 'error');
-    }
-
-    if (!window.confirm('Restore this backup? Your current content will be replaced.')) return;
-
-    if (data) state.data = normalizeData(data);
-    if (messages) {
-      state.messages = messages
-        .filter((item) => item && typeof item === 'object')
-        .map(normalizeMessage);
-    }
-
-    saveData();
-    saveMessages();
-    updateUnreadBadge();
-    toast('Backup restored successfully.');
-    render();
-  }
-
-  function importBackup() {
-    pickFile('.json,application/json', (text) => {
-      let parsed;
-      try {
-        parsed = JSON.parse(text);
-      } catch (e) {
-        return toast('That backup file is not valid JSON.', 'error');
-      }
-      restoreBackup(parsed);
-    });
-  }
-
-  function resetAllData() {
-    if (!window.confirm('Reset ALL portfolio data to the default sample content?')) return;
-    if (!window.confirm('This cannot be undone. Really reset everything?')) return;
-
-    state.data = defaultData();
-    state.messages = [];
-    saveData();
-    saveMessages();
-    try { localStorage.removeItem(KEYS.visitors); } catch (e) { /* ignore */ }
-    updateUnreadBadge();
-    toast('All data reset to defaults.', 'info');
-    render();
-  }
-
-  function renderBackup(view) {
-    const data = state.data;
-    const messages = state.messages;
-    const used = storageUsage();
-    const percent = Math.min(100, Math.round((used / STORAGE_LIMIT) * 100));
-    const totalItems = data.projects.length + data.skills.length + data.timeline.length +
-      data.services.length + data.testimonials.length;
-
-    const stats = [
-      { label: 'Total items', value: totalItems, icon: 'fa-database', tone: 'violet', sub: data.projects.length + ' projects · ' + data.skills.length + ' skills' },
-      { label: 'Messages', value: messages.length, icon: 'fa-envelope', tone: 'teal', sub: messages.filter((m) => !m.read).length + ' unread' },
-      { label: 'Backup size', value: formatBytes(new Blob([JSON.stringify(collectBackup())]).size), icon: 'fa-file-arrow-down', tone: 'amber', sub: 'Data + messages' },
-      { label: 'Storage used', value: percent + '%', icon: 'fa-hard-drive', tone: 'rose', sub: formatBytes(used) + ' of ~5 MB' }
-    ];
-
-    view.innerHTML = `
-      <div class="stat-grid">
-        ${stats.map((stat) => `
-          <article class="stat-card tone-${stat.tone}">
-            <div class="stat-icon"><i class="fa-solid ${stat.icon}"></i></div>
-            <div class="stat-info">
-              <span>${esc(stat.label)}</span>
-              <strong>${esc(stat.value)}</strong>
-              <small>${esc(stat.sub)}</small>
-            </div>
-          </article>`).join('')}
-      </div>
-
-      <div class="grid-2">
-        <section class="card">
-          <div class="card-head">
-            <div><h2><i class="fa-solid fa-file-arrow-down"></i> Export backup</h2><p>Download everything as one JSON file</p></div>
-          </div>
-          <p class="backup-text">Your projects, skills, timeline, services, testimonials, settings and messages are saved in a single file. Keep it safe to restore this exact content later or move it to another browser.</p>
-          <div class="backup-actions">
-            <button class="btn btn-primary" id="exportBackup"><i class="fa-solid fa-download"></i> Download backup</button>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <div><h2><i class="fa-solid fa-upload"></i> Restore backup</h2><p>Bring back content from a backup file</p></div>
-          </div>
-          <p class="backup-text">Choose a backup JSON file. Restoring replaces your current portfolio content with the file's content. You will be asked to confirm before anything changes.</p>
-          <div class="backup-actions">
-            <button class="btn btn-ghost" id="importBackup"><i class="fa-solid fa-file-import"></i> Choose backup file</button>
-          </div>
-        </section>
-      </div>
-
-      <section class="card">
-        <div class="card-head">
-          <div><h2><i class="fa-solid fa-hard-drive"></i> Browser storage</h2><p>Everything is stored locally in your browser</p></div>
-          <span class="badge badge-soft">${percent}% used</span>
-        </div>
-        <div class="storage-meter">
-          <div class="progress"><span style="width:${percent}%"></span></div>
-          <div class="storage-legend">
-            <span>${formatBytes(used)} used</span>
-            <span>${formatBytes(Math.max(0, STORAGE_LIMIT - used))} free</span>
-          </div>
-        </div>
-        <p class="backup-note"><i class="fa-solid fa-circle-info"></i> Large base64 images can use a lot of space. If saving fails, remove or shrink some photos, or export a backup and reset.</p>
-      </section>
-
-      <section class="card danger-card">
-        <div class="card-head">
-          <div><h2><i class="fa-solid fa-triangle-exclamation"></i> Danger zone</h2><p>Destructive actions — take a backup first</p></div>
-        </div>
-        <p class="backup-text">Reset all content to the original sample data. This clears every project, skill, timeline entry, service, testimonial, message and custom setting.</p>
-        <div class="backup-actions">
-          <button class="btn btn-danger-soft" id="resetAll"><i class="fa-solid fa-rotate-left"></i> Reset all data</button>
-        </div>
-      </section>
-    `;
-
-    $('#exportBackup', view).addEventListener('click', exportBackup);
-    $('#importBackup', view).addEventListener('click', importBackup);
-    $('#resetAll', view).addEventListener('click', resetAllData);
   }
 
   /* ---------------------------------------------------------
@@ -2420,16 +1757,10 @@
       button.addEventListener('click', () => navigate(button.dataset.page));
     });
 
+    syncBlogsFromFile();
+
     window.addEventListener('hashchange', render);
     window.addEventListener('resize', () => { if (!isMobile()) closeSidebar(); });
-
-    // Refresh messages when the portfolio form writes to localStorage
-    window.addEventListener('storage', (event) => {
-      if (event.key !== KEYS.messages) return;
-      state.messages = loadMessages();
-      if (state.page === 'dashboard' || state.page === 'messages') render();
-      else updateUnreadBadge();
-    });
 
     // Blog agent: auto-publish once per day when enabled and first opened today
     const agent = state.data.blogAgent;

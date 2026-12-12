@@ -9,14 +9,17 @@
  *   GEMINI_API_KEY=your_key_here node scripts/generate-blog.js
  */
 
-// Change this single constant to switch the Gemini model.
-const GEMINI_MODEL = 'gemini-1.5-flash';
+// Change this single constant to switch the Gemini model, or set GEMINI_MODEL env.
+// NOTE: gemini-1.5-flash was shut down by Google; gemini-2.5-flash is the current free flash model.
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 const path = require('path');
 const fs = require('fs');
 
 const SCRIPT_DIR = path.dirname(__filename);
 const BLOGS_FILE = path.join(SCRIPT_DIR, '..', 'data', 'blogs.json');
+// The visible site lives in Sahil_Portfolio/, so keep its copy in sync too.
+const SITE_BLOGS_FILE = path.join(SCRIPT_DIR, '..', 'Sahil_Portfolio', 'data', 'blogs.json');
 const TOPICS_FILE = path.join(SCRIPT_DIR, 'topics.json');
 
 function readJsonFile(path, fallback) {
@@ -86,8 +89,16 @@ async function main() {
     .map((b) => String(b.title || '').toLowerCase())
     .filter(Boolean);
 
-  // Pick an unused topic.
-  const unusedTopics = topics.filter((t) => !usedTitles.includes(String(t).toLowerCase()));
+  const usedSlugs = (existingBlogs || [])
+    .map((b) => String(b.slug || makeSlug(b.title || '')).toLowerCase())
+    .filter(Boolean);
+
+  // Pick an unused topic (exact title match, or same slug as an existing post).
+  const unusedTopics = topics.filter(
+    (t) =>
+      !usedTitles.includes(String(t).toLowerCase()) &&
+      !usedSlugs.includes(makeSlug(String(t)))
+  );
   const topic = unusedTopics.length
     ? unusedTopics[Math.floor(Math.random() * unusedTopics.length)]
     : topics[Math.floor(Math.random() * topics.length)];
@@ -186,6 +197,13 @@ The post is for Sahil Majra's frontend web developer portfolio (Kaithal, Haryana
 
   const updatedBlogs = [...(existingBlogs || []), newPost];
   writeJsonFile(BLOGS_FILE, updatedBlogs);
+  try {
+    if (fs.existsSync(path.dirname(SITE_BLOGS_FILE))) {
+      writeJsonFile(SITE_BLOGS_FILE, updatedBlogs);
+    }
+  } catch (err) {
+    console.error('Warning: could not sync Sahil_Portfolio/data/blogs.json:', err.message);
+  }
 
   console.log('Blog post generated and saved:');
   console.log('  id:            ' + newPost.id);

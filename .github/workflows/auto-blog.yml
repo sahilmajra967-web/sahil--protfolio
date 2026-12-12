@@ -21,7 +21,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
+          # No npm cache: this repo has no package.json / lockfile and the
+          # script only uses Node built-ins, so caching would fail the job.
 
       - name: Generate blog post
         run: node scripts/generate-blog.js
@@ -35,10 +36,10 @@ jobs:
 
       - name: Commit and push new blog
         run: |
-          if git diff --quiet data/blogs.json; then
+          if git diff --quiet data/blogs.json Sahil_Portfolio/data/blogs.json; then
             echo "No new blog generated."
           else
-            git add data/blogs.json
+            git add data/blogs.json Sahil_Portfolio/data/blogs.json
             NEW_TITLE=$(node -e "
               const fs = require('fs');
               const blogs = JSON.parse(fs.readFileSync('data/blogs.json', 'utf8'));

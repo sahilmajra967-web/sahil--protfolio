@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio Admin — Dashboard</title>
+  <title>Sahil Admin — Dashboard</title>
 
   <!-- Fonts + icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,8 +27,8 @@
       <div class="sidebar-brand">
         <div class="brand-logo">S</div>
         <div class="brand-text">
-          <strong>Sahil</strong>
-          <small>Portfolio Admin</small>
+          <strong>Sahil Admin</strong>
+          <small>Portfolio Manager</small>
         </div>
       </div>
 
@@ -36,36 +36,23 @@
         <button class="nav-item is-active" data-page="dashboard">
           <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
         </button>
-        <button class="nav-item" data-page="hero">
-          <i class="fa-solid fa-user-astronaut"></i><span>Hero / About</span>
+        <button class="nav-item" data-page="blogAgent">
+          <i class="fa-solid fa-robot"></i><span>Blog Agent</span>
+        </button>
+        <button class="nav-item" data-page="blogs">
+          <i class="fa-solid fa-newspaper"></i><span>All Blogs</span>
         </button>
         <button class="nav-item" data-page="projects">
           <i class="fa-solid fa-diagram-project"></i><span>Projects</span>
         </button>
-        <button class="nav-item" data-page="blogs">
-          <i class="fa-solid fa-newspaper"></i><span>Blogs</span>
-        </button>
-        <button class="nav-item" data-page="autoBlog">
-          <i class="fa-solid fa-robot"></i><span>Auto Blog</span>
-        </button>
         <button class="nav-item" data-page="skills">
           <i class="fa-solid fa-chart-simple"></i><span>Skills</span>
         </button>
-        <button class="nav-item" data-page="timeline">
-          <i class="fa-solid fa-timeline"></i><span>Experience</span>
+        <button class="nav-item" data-page="profile">
+          <i class="fa-solid fa-user"></i><span>Profile</span>
         </button>
-        <button class="nav-item" data-page="services">
-          <i class="fa-solid fa-layer-group"></i><span>Services</span>
-        </button>
-        <button class="nav-item" data-page="testimonials">
-          <i class="fa-solid fa-comment-dots"></i><span>Testimonials</span>
-        </button>
-        <button class="nav-item" data-page="messages">
-          <i class="fa-solid fa-envelope"></i><span>Messages</span>
-          <em class="nav-badge" id="unreadBadge" hidden>0</em>
-        </button>
-        <button class="nav-item" data-page="backup">
-          <i class="fa-solid fa-database"></i><span>Backup</span>
+        <button class="nav-item" data-page="autoBlog">
+          <i class="fa-solid fa-wand-magic-sparkles"></i><span>Auto Blog</span>
         </button>
         <button class="nav-item" data-page="settings">
           <i class="fa-solid fa-gear"></i><span>Settings</span>
@@ -111,7 +98,7 @@
           </a>
 
           <div class="admin-chip" title="Signed in as admin">
-            <span class="admin-avatar">A</span>
+            <span class="admin-avatar">S</span>
             <span class="admin-meta">
               <strong id="adminName">Admin</strong>
               <small>Administrator</small>
@@ -151,8 +138,7 @@
   <!-- Toasts -->
   <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Chart.js + app logic -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- App logic -->
   <script src="js/app.js"></script>
 </body>
 </html>

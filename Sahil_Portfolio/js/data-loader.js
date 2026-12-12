@@ -217,26 +217,54 @@
   function normalizeBlog(item) {
     return {
       id: String(item.id || ''),
+      slug: String(item.slug || ''),
       category: String(item.category || 'Blog'),
       title: String(item.title || 'Untitled'),
       excerpt: String(item.excerpt || ''),
       body: String(item.body || item.content || ''),
       date: String(item.date || item.createdAt || ''),
+      readTime: String(item.readTime || ''),
+      agentGenerated: !!item.agentGenerated,
       image: String(item.image || item.coverImage || '')
     };
   }
 
-  function fetchAutoBlogs() {
-    return fetch('../data/blogs.json', { cache: 'no-store' })
+  function slugify(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+
+  /* Same blog, different source = same slug (id can differ, e.g. "bl1"
+     in admin storage vs "bl_sample_1" in data/blogs.json). Later entries
+     win, so admin-edited local copies override file copies. */
+  function blogKey(blog) {
+    var slug = String((blog && blog.slug) || '').trim().toLowerCase() || slugify(blog && blog.title);
+    return slug || ('id:' + String((blog && blog.id) || ''));
+  }
+
+  function mergeBlogs(fileBlogs, localBlogs) {
+    var byKey = {}, order = [];
+    [].concat(fileBlogs || [], localBlogs || []).forEach(function (blog) {
+      if (!blog) return;
+      var key = blogKey(blog);
+      if (!byKey[key]) order.push(key);
+      byKey[key] = blog;
+    });
+    return order.map(function (key) { return byKey[key]; });
+  }
+
+  function fetchAutoBlogs(urls) {
+    urls = urls || ['../data/blogs.json', 'data/blogs.json'];
+    if (!urls.length) return Promise.resolve([]);
+    return Promise.resolve().then(function () { return fetch(urls[0], { cache: 'no-store' }); })
       .then(function (res) {
-        if (!res.ok) return [];
+        if (!res.ok) throw new Error(res.status);
         return res.json();
       })
       .then(function (list) {
         if (!Array.isArray(list)) return [];
         return list.map(normalizeBlog);
       })
-      .catch(function () { return []; });
+      .catch(function () { return fetchAutoBlogs(urls.slice(1)); });
   }
 
   function applyBlogs() {
@@ -246,10 +274,7 @@
     var localBlogs = (data && Array.isArray(data.blogs) ? data.blogs : []).map(normalizeBlog);
 
     fetchAutoBlogs().then(function (autoBlogs) {
-      var all = localBlogs.slice();
-      autoBlogs.forEach(function (b) {
-        if (!all.some(function (x) { return x.id === b.id; })) all.push(b);
-      });
+      var all = mergeBlogs(autoBlogs, localBlogs);
       if (!all.length) all = BLOG_SAMPLES;
 
       all.sort(function (a, b) {
@@ -336,13 +361,19 @@
     $$('.soc a, #contact a').forEach(function (link) {
       var text = (link.textContent || '').trim();
       var label = (link.getAttribute('aria-label') || '') + ' ' + text;
+      var matchedKey = null;
       Object.keys(socialMap).forEach(function (key) {
-        if (socialMap[key].test(label) && settings[key]) {
-          link.href = settings[key];
-          link.target = '_blank';
-          link.rel = 'noopener';
-        }
+        if (socialMap[key].test(label)) matchedKey = key;
       });
+      if (matchedKey && settings[matchedKey]) {
+        link.href = settings[matchedKey];
+        link.target = '_blank';
+        link.rel = 'noopener';
+      } else if (matchedKey && link.getAttribute('href') === '#') {
+        // Placeholder link with no real URL set in admin — hide it
+        // instead of showing a dead link that jumps to the top.
+        link.style.display = 'none';
+      }
     });
   }
 
@@ -461,11 +492,17 @@
       applySkills();
       applyTimeline();
       applyServices();
-      applyBlogs();
-      applyContact();
       applySeo();
       applyChatbotLogo();
     }
+
+    // Blogs come from data/blogs.json too, so they must load even when
+    // this visitor has no admin data in localStorage.
+    applyBlogs();
+
+    // Hide placeholder social links (href="#") with no real URL set,
+    // also for visitors who never opened the admin panel.
+    applyContact();
 
     wireContactForm();
   }

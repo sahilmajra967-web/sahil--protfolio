@@ -59,51 +59,112 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:40px 6vw}
  function readJSON(key,fallback){try{var r=localStorage.getItem(key);return r===null?fallback:JSON.parse(r)}catch(e){return fallback}}
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c];})}
  function nl2br(s){return String(s||'').split(/\n\n+/).map(function(p){return'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>';}).join('');}
+ /* blogs.json stores content as HTML (<h2>,<p>,<ul>...). Render that HTML
+    safely (allow-list) instead of escaping it as visible text. Plain-text
+    bodies from the admin panel still go through nl2br. */
+ function renderRich(html){
+  var s=String(html||'');
+  if(s.indexOf('<')===-1) return nl2br(s);
+  var box=document.createElement('div'); box.innerHTML=s;
+  var allowed={H1:1,H2:1,H3:1,P:1,UL:1,OL:1,LI:1,STRONG:1,EM:1,B:1,I:1,BR:1,A:1,BLOCKQUOTE:1};
+  Array.prototype.slice.call(box.querySelectorAll('*')).forEach(function(el){
+   if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED)$/.test(el.tagName)){ if(el.parentNode) el.parentNode.removeChild(el); return; }
+   if(!allowed[el.tagName]){
+    var parent=el.parentNode; if(!parent) return;
+    while(el.firstChild) parent.insertBefore(el.firstChild,el);
+    parent.removeChild(el); return;
+   }
+   Array.prototype.slice.call(el.attributes).forEach(function(attr){
+    var keep = el.tagName==='A' && attr.name==='href' && /^(https?:|mailto:)/i.test(attr.value||'');
+    if(!keep) el.removeAttribute(attr.name);
+   });
+  });
+  var out=box.innerHTML.trim();
+  return out ? out : nl2br(s.replace(/<[^>]*>/g,''));
+ }
+ function fmtDate(d){
+  var t=Date.parse(d||''); if(isNaN(t)) return String(d||'');
+  return new Date(t).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+ }
  function normalizeBlog(item){
   return {
    id: String(item.id||''),
+   slug: String(item.slug||''),
    category: String(item.category||'Blog'),
    title: String(item.title||'Untitled'),
    excerpt: String(item.excerpt||''),
    body: String(item.body||item.content||''),
    date: String(item.date||item.createdAt||''),
+   readTime: String(item.readTime||''),
    image: String(item.image||item.coverImage||'')
   };
  }
+ /* Sample posts, used only if every data source fails to load. */
+ var SAMPLES=[
+  {id:'bl_sample_1',slug:'ai-tools-i-learned-in-class',category:'AI Tools',title:'AI Tools I Learned in Class',date:'2026-01-15',excerpt:'A simple guide to the AI tools I explored for chat, video, music and voice.',body:'In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.\n\nWhat I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.',image:''},
+  {id:'bl_sample_2',slug:'building-a-gym-website-with-opencode',category:'Web Development',title:'Building a Gym Website with OpenCode',date:'2026-01-10',excerpt:'How I built a gym website with HTML, CSS and JavaScript inside VS Code.',body:'I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.\n\nThe biggest lesson was to give the AI clear, small instructions instead of one huge request.',image:''},
+  {id:'bl_sample_3',slug:'making-turbo-race-on-ai-studio',category:'Game',title:'Making Turbo Race on ai.studio',date:'2026-01-05',excerpt:'My experience creating a bike and car racing game using Google AI Studio.',body:'Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.',image:''},
+  {id:'bl_sample_4',slug:'how-i-made-this-portfolio-with-ai',category:'Portfolio',title:'How I Made This Portfolio with AI',date:'2026-01-01',excerpt:'How this portfolio was made with AI help, step by step.',body:'I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.',image:''}
+ ];
+ var ALIASES={'bl_s1':'bl_sample_1','bl_s2':'bl_sample_2','bl_s3':'bl_sample_3','bl_s4':'bl_sample_4','bl1':'bl_sample_1','bl2':'bl_sample_2','bl3':'bl_sample_3','bl4':'bl_sample_4'};
  var params=new URLSearchParams(location.search);
- var id=params.get('id');
+ var id=params.get('id')||params.get('slug')||'';
+ if(ALIASES[id]) id=ALIASES[id];
  var data=readJSON('portfolio_data',null);
  var localBlogs=(data&&Array.isArray(data.blogs)?data.blogs:[]).map(normalizeBlog);
  var container=document.getElementById('postContent');
  var shown=false;
 
+ function slugify(text){return String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');}
+ function blogKey(b){var s=String((b&&b.slug)||'').trim().toLowerCase()||slugify(b&&b.title);return s||('id:'+String((b&&b.id)||''));}
+ function findBlog(list){
+  return list.find(function(x){return x.id===id||blogKey(x)===id||blogKey(x)===slugify(id);});
+ }
+ function showNotFound(){
+  if(shown) return;
+  shown=true;
+  container.innerHTML='<div class="notfound"><h1>Post not found</h1><p>The post you are looking for does not exist.</p><a href="blog.html" class="btn-back">Go to Blogs</a></div>';
+ }
  function renderPost(b){
   if(shown) return;
   shown=true;
   document.title=(b&&b.title?b.title+' | ':'')+'SAHIL MAJRA — Blog';
   var meta=document.querySelector('meta[name="description"]');
   if(meta&&b)meta.content=b.excerpt||'Read the full blog post by Sahil Majra.';
-  if(!b){container.innerHTML='<div class="notfound"><h1>Post not found</h1><p>The post you are looking for does not exist.</p><a href="blog.html" class="btn-back">Go to Blogs</a></div>';return;}
+  if(!b){showNotFound();return;}
   var imgHtml=b.image?'<img src="'+esc(b.image)+'" alt="'+esc(b.title)+' cover">':'<span>'+esc((b.category||'BLOG').slice(0,1))+'</span>';
+  var metaBits=[esc(b.category||'Blog'),esc(fmtDate(b.date))];
+  if(b.readTime) metaBits.push(esc(b.readTime));
   container.innerHTML='<a href="blog.html" class="back"><i class="fa-solid fa-arrow-left"></i> Back to Blogs</a>'+
    '<div class="cover">'+imgHtml+'</div>'+
-   '<div class="meta"><strong>'+esc(b.title)+'</strong><span>'+esc(b.category||'Blog')+'</span><span>'+esc(b.date||'')+'</span></div>'+
+   '<div class="meta"><strong>'+esc(b.title)+'</strong><span>'+metaBits.join(' · ')+'</span></div>'+
    '<span class="cat">'+esc(b.category||'Blog')+'</span>'+
    '<h1>'+esc(b.title)+'</h1>'+
-   '<div class="content">'+nl2br(b.body||'')+'</div>';
+   '<div class="content">'+renderRich(b.body||'')+'</div>';
  }
 
- var b=localBlogs.find(function(x){return x.id===id});
- if(b){ renderPost(b); }
+ var localMatch=findBlog(localBlogs);
+ if(localMatch){ renderPost(localMatch); }
 
- fetch('../data/blogs.json',{cache:'no-store'})
-  .then(function(res){ if(!res.ok) return []; return res.json(); })
+ /* Works whether the site is served from the repo root
+    (../data/blogs.json) or from the Sahil_Portfolio folder (data/blogs.json). */
+ function fetchBlogs(urls){
+  if(!urls.length) return Promise.resolve([]);
+  return Promise.resolve().then(function(){return fetch(urls[0],{cache:'no-store'});})
+   .then(function(res){ if(!res.ok) throw new Error(res.status); return res.json(); })
+   .catch(function(){ return fetchBlogs(urls.slice(1)); });
+ }
+ fetchBlogs(['../data/blogs.json','data/blogs.json'])
   .then(function(list){ if(!Array.isArray(list)) return []; return list.map(normalizeBlog); })
   .then(function(autoBlogs){
-   var b2=autoBlogs.find(function(x){return x.id===id});
-   if(b2){ renderPost(b2); }
+   var b2=findBlog(autoBlogs);
+   if(b2){ renderPost(b2); return; }
+   if(!shown){
+    var s=findBlog(SAMPLES.map(normalizeBlog));
+    if(s) renderPost(s); else showNotFound();
+   }
   })
-  .catch(function(){ console.error('Failed to load auto blogs.'); });
+  .catch(function(){ if(!shown) showNotFound(); });
 })();
 </script>
 </body>
