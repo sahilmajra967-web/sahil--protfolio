@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SAHIL: "YOUR_DOMAIN" ko apni asli live URL se badlo (GitHub Pages ON karne ke baad jo URL milega, wahi yahan daalna hai).
+     Phir robots.txt me Sitemap line bhi uncomment karna. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://YOUR_DOMAIN/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://YOUR_DOMAIN/blog.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://YOUR_DOMAIN/resume.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://YOUR_DOMAIN/post.html?id=bl_sample_1</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://YOUR_DOMAIN/post.html?id=bl_sample_2</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://YOUR_DOMAIN/post.html?id=bl_sample_3</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://YOUR_DOMAIN/post.html?id=bl_sample_4</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.7</priority>
+  </url>
+</urlset>

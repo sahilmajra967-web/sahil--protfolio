@@ -115,27 +115,36 @@
   /* ---------------------------------------------------------
      Projects
      --------------------------------------------------------- */
+  function projectLink(value, placeholderName) {
+    var v = String(value || '').trim();
+    if (!v || v === '#' || /^YOUR_/i.test(v)) {
+      return '<a class="pill" href="#" data-ph="' + esc(v || placeholderName) + '" title="Link add karna hai (Admin > Projects)">';
+    }
+    var target = /^https?:\/\//i.test(v) ? ' target="_blank" rel="noopener"' : '';
+    return '<a class="pill" href="' + esc(v) + '"' + target + '>';
+  }
+
   function applyProjects() {
     var rail = $('#rail');
     if (!rail || !data || !Array.isArray(data.projects)) return;
 
     rail.innerHTML = data.projects.map(function (project, index) {
       var tech = Array.isArray(project.tech) ? project.tech.join(', ') : String(project.tech || '');
-      var href = project.liveLink || project.githubLink || '#';
       var thumb = project.thumb || project.title || '';
       var image = project.image
         ? ' style="background-image:url(\'' + String(project.image).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"'
         : '';
 
-      return '<a class="card" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(project.description || '') + '">' +
+      return '<div class="card">' +
         '<div class="top"><span class="n">' + String(index + 1).padStart(2, '0') + '</span><span>' + esc(project.category || 'Project') + '</span></div>' +
         '<h3>' + esc(project.title || '') + '</h3>' +
+        (project.description ? '<p class="pdesc">' + esc(project.description) + '</p>' : '') +
         '<small><b>Technologies used</b>' + esc(tech) + '</small>' +
-        '<div class="th t' + ((index % 5) + 1) + '"' + image + '>' + esc(thumb) + '<div class="go">↗</div></div>' +
-        '</a>';
+        '<div class="btns">' + projectLink(project.liveLink, 'YOUR_LIVE_LINK') + 'Live \u2197</a>' + projectLink(project.githubLink, 'YOUR_GITHUB_LINK') + 'GitHub \u2197</a></div>' +
+        '<div class="th t' + ((index % 4) + 1) + '"' + image + '>' + esc(thumb) + '<div class="go">\u2197</div></div>' +
+        '</div>';
     }).join('');
   }
-
   /* ---------------------------------------------------------
      Skills
      --------------------------------------------------------- */
@@ -253,7 +262,7 @@
   }
 
   function fetchAutoBlogs(urls) {
-    urls = urls || ['../data/blogs.json', 'data/blogs.json'];
+    urls = urls || ['data/blogs.json', '../data/blogs.json'];
     if (!urls.length) return Promise.resolve([]);
     return Promise.resolve().then(function () { return fetch(urls[0], { cache: 'no-store' }); })
       .then(function (res) {
@@ -426,6 +435,11 @@
     }, 2800);
   }
 
+  // Formspree endpoint - Sahil: apni form ID daalo (README > Contact form setup).
+  // Placeholder rehne par email nahi bhejega; visitor ko seedha email karne ko
+  // kaha jayega aur message is browser me backup ke roop me save hoga.
+  var FORMSPREE_ENDPOINT = 'https://formspree.io/f/YOUR_FORMSPREE_ID';
+
   function wireContactForm() {
     if (document.getElementById('contactForm')) return;
     var contact = document.getElementById('contact');
@@ -435,6 +449,8 @@
     form.id = 'contactForm';
     form.className = 'rv';
     form.setAttribute('novalidate', '');
+    form.setAttribute('method', 'POST');
+    form.setAttribute('action', FORMSPREE_ENDPOINT);
     form.innerHTML =
       '<input name="name" type="text" placeholder="Your name" autocomplete="name" required>' +
       '<input name="email" type="email" placeholder="Your email" autocomplete="email" required>' +
@@ -458,26 +474,45 @@
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Please enter a valid email address.', true);
       if (!message) return showToast('Please write a short message.', true);
 
-      var messages = readJSON(MESSAGE_KEY, []);
-      if (!Array.isArray(messages)) messages = [];
-      messages.unshift({
-        id: 'msg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name: name,
-        email: email,
-        subject: subject || 'Portfolio enquiry',
-        message: message,
-        date: new Date().toISOString(),
-        read: false
-      });
+      var saveLocal = function () {
+        var messages = readJSON(MESSAGE_KEY, []);
+        if (!Array.isArray(messages)) messages = [];
+        messages.unshift({
+          id: 'msg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name: name, email: email, subject: subject || 'Portfolio enquiry',
+          message: message, date: new Date().toISOString(), read: false
+        });
+        try { localStorage.setItem(MESSAGE_KEY, JSON.stringify(messages)); } catch (e) { /* local copy is only a backup */ }
+      };
 
-      try {
-        localStorage.setItem(MESSAGE_KEY, JSON.stringify(messages));
-      } catch (e) {
-        return showToast('Could not send the message. Please try again.', true);
+      var sendBtn = form.querySelector('[type="submit"]');
+      var finish = function (okText, errText) {
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send Message \u2197'; }
+        saveLocal();
+        if (okText) { form.reset(); showToast(okText, false); }
+        else showToast(errText, true);
+      };
+
+      if (/YOUR_FORMSPREE_ID/i.test(FORMSPREE_ENDPOINT)) {
+        return finish(null, 'Form abhi setup nahi hai - seedha email karo: sahilmajra967@gmail.com');
       }
 
-      form.reset();
-      showToast('Message sent! I will reply soon.', false);
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending\u2026'; }
+      Promise.resolve()
+        .then(function () {
+          return fetch(FORMSPREE_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ name: name, email: email, subject: subject || 'Portfolio enquiry', message: message })
+          });
+        })
+        .then(function (res) {
+          if (res.ok) finish('Message sent! I will reply soon.', null);
+          else finish(null, 'Message nahi gaya. Dobara try karo ya seedha email karo: sahilmajra967@gmail.com');
+        })
+        .catch(function () {
+          finish(null, 'Message nahi gaya. Internet check karke dobara try karo, ya seedha email karo: sahilmajra967@gmail.com');
+        });
     });
   }
 

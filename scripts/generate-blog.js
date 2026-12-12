@@ -18,8 +18,6 @@ const fs = require('fs');
 
 const SCRIPT_DIR = path.dirname(__filename);
 const BLOGS_FILE = path.join(SCRIPT_DIR, '..', 'data', 'blogs.json');
-// The visible site lives in Sahil_Portfolio/, so keep its copy in sync too.
-const SITE_BLOGS_FILE = path.join(SCRIPT_DIR, '..', 'Sahil_Portfolio', 'data', 'blogs.json');
 const TOPICS_FILE = path.join(SCRIPT_DIR, 'topics.json');
 
 function readJsonFile(path, fallback) {
@@ -114,6 +112,7 @@ Return ONLY valid JSON (no markdown fences, no extra text) with exactly these ke
 - metaTitle: SEO title (max 60 chars)
 - metaDescription: SEO description (max 160 chars)
 - keywords: comma-separated SEO keywords (5-8 keywords)
+- tags: comma-separated topic tags (3-5 tags)
 - readTime: estimated read time like "4 min read"
 - date: today's date in YYYY-MM-DD format
 - coverImage: empty string
@@ -170,6 +169,7 @@ The post is for Sahil Majra's frontend web developer portfolio (Kaithal, Haryana
   const metaTitle = String(parsed.metaTitle || '').trim().slice(0, 60);
   const metaDescription = String(parsed.metaDescription || '').trim().slice(0, 160);
   const keywords = String(parsed.keywords || '').trim();
+  const tags = String(parsed.tags || '').trim() || keywords;
   const readTime = String(parsed.readTime || '').trim() || estimateReadTime(countWords(content));
   const date = String(parsed.date || '').trim() || todayIso();
   const coverImage = String(parsed.coverImage || '').trim();
@@ -178,6 +178,11 @@ The post is for Sahil Majra's frontend web developer portfolio (Kaithal, Haryana
     console.error('Error: Gemini response missing required fields.');
     console.error(JSON.stringify(parsed, null, 2));
     process.exit(1);
+  }
+
+  const wordCount = countWords(content);
+  if (wordCount < 600 || wordCount > 900) {
+    console.warn('Warning: generated content is ' + wordCount + ' words (target 600-900 words).');
   }
 
   const newPost = {
@@ -190,20 +195,18 @@ The post is for Sahil Majra's frontend web developer portfolio (Kaithal, Haryana
     metaTitle,
     metaDescription,
     keywords,
+    tags,
     readTime,
     date,
-    coverImage
+    coverImage,
+    // AI-generated flag: post.html is flag par "AI-generated" badge dikhata hai.
+    agentGenerated: true,
+    aiGenerated: true,
+    generatedBy: 'AI (Gemini)'
   };
 
   const updatedBlogs = [...(existingBlogs || []), newPost];
   writeJsonFile(BLOGS_FILE, updatedBlogs);
-  try {
-    if (fs.existsSync(path.dirname(SITE_BLOGS_FILE))) {
-      writeJsonFile(SITE_BLOGS_FILE, updatedBlogs);
-    }
-  } catch (err) {
-    console.error('Warning: could not sync Sahil_Portfolio/data/blogs.json:', err.message);
-  }
 
   console.log('Blog post generated and saved:');
   console.log('  id:            ' + newPost.id);
@@ -214,6 +217,7 @@ The post is for Sahil Majra's frontend web developer portfolio (Kaithal, Haryana
   console.log('  metaTitle:     ' + newPost.metaTitle);
   console.log('  metaDescription: ' + newPost.metaDescription);
   console.log('  keywords:      ' + newPost.keywords);
+  console.log('  tags:          ' + newPost.tags);
   console.log('  readTime:      ' + newPost.readTime);
   console.log('  date:          ' + newPost.date);
   console.log('  coverImage:    ' + newPost.coverImage);

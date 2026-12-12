@@ -1,118 +1,157 @@
-# sahil--protfolio
+# SAHIL MAJRA — Portfolio
 
-My AI & digital marketing portfolio — the site lives in `Sahil_Portfolio/` (main page: [`Sahil_Portfolio/index.html`](Sahil_Portfolio/index.html)).
+My AI & digital marketing portfolio (dark purple theme). The whole site — portfolio,
+blogs, resume and admin panel — now lives at the **repo root**, so it deploys to
+GitHub Pages as-is with only relative paths (`./js/...`, `./data/...`, `./admin/`).
 
-Open `Sahil_Portfolio/index.html` in a browser, or publish the repo root with GitHub Pages — the root `index.html` redirects to `Sahil_Portfolio/index.html`, and `.nojekyll` is included so every file is served as-is.
-
----
-
-## Auto Blog System
-
-This portfolio includes an **Auto Blog** system that automatically generates new blog posts using AI (Gemini API) and publishes them to your site.
-
-### How It Works
-
-1. **GitHub Actions** runs 3 times a week (Mon/Wed/Fri at 4:30 AM UTC / 10:00 AM IST)
-2. The workflow calls `scripts/generate-blog.js` which uses the **Gemini API** to write a new blog post
-3. The new post is added to `data/blogs.json` and committed to the repo
-4. Your live site (GitHub Pages) automatically shows the new blog post
-
-### Setup Instructions
-
-#### 1. Get a Gemini API Key (Free)
-
-1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey)
-2. Sign in with your Google account
-3. Click **"Create API key"**
-4. Copy the generated key
-
-#### 2. Add API Key as GitHub Secret
-
-1. Go to your GitHub repository
-2. Click **Settings** (top tab)
-3. In the left sidebar, expand **Secrets and variables** → **Actions**
-4. Click **New repository secret**
-5. Name: `GEMINI_API_KEY`
-6. Value: *paste your API key here*
-7. Click **Add secret**
-
-#### 3. Enable GitHub Actions
-
-1. Go to the **Actions** tab in your repository
-2. If you see "Workflows aren't being run on this fork", click **I understand my workflows, go ahead and enable them**
-3. The "Auto Blog Generator" workflow should appear
-4. It will run automatically on schedule (Mon/Wed/Fri)
-
-#### 4. Manual Trigger (Optional)
-
-1. Go to **Actions** tab → **Auto Blog Generator**
-2. Click **Run workflow** → **Run workflow** button
-3. A new blog post will be generated and committed
-
-### Customizing Topics
-
-Edit `scripts/topics.json` to add/remove blog topics. The system picks unused topics automatically.
-
-### Admin Panel: Auto Blog Section
-
-1. Open `Sahil_Portfolio/admin/index.html` in browser. First visit asks you to create the admin password (username `admin`, min. 6 characters) — it is stored only as a SHA-256 hash in your browser, never in plain text. After 5 wrong attempts the login locks for 5 minutes. The root `admin/` folder is a synced mirror of the same panel — `Sahil_Portfolio/admin.html` and `Sahil_Portfolio/login.html` redirect there automatically.
-
-   > Security note: on a static site this is only basic protection (anyone with devtools can clear localStorage). For real security, put the admin behind a server backend / authenticated hosting.
-2. Click **"Auto Blog"** in the sidebar
-3. Toggle **Auto Blog: ON/OFF** to control the local agent
-4. Click **"Generate Blog Now (Local)"** to create a blog instantly in your browser
-5. Add custom topics in the Topics section
-
-### Files Involved
-
-| File | Purpose |
-|------|---------|
-| `scripts/generate-blog.js` | Node.js script that calls Gemini API and adds blog to `data/blogs.json` |
-| `scripts/topics.json` | List of blog topics for the AI to choose from |
-| `.github/workflows/auto-blog.yml` | GitHub Actions workflow (runs Mon/Wed/Fri + manual) |
-| `data/blogs.json` + `Sahil_Portfolio/data/blogs.json` | Blog data files — kept in sync by the generator (read by `blog.html` and `post.html`) |
-| `Sahil_Portfolio/admin/js/app.js` | Admin panel Auto Blog section (local generation + settings); the root `admin/` copy is kept identical |
-
-### Local Development
-
-To test the blog generator locally:
+## Run locally (one server, one port)
 
 ```bash
-# Set your API key
-export GEMINI_API_KEY=your_key_here
+python3 -m http.server 8000
+```
 
-# Run the generator
+- Portfolio: `http://localhost:8000/` (or `/index.html`)
+- Blogs: `http://localhost:8000/blog.html` · Post: `/post.html?id=bl_sample_1`
+- Admin: `http://localhost:8000/admin/` (login page: `/admin/login.html`)
+
+Portfolio aur admin ek hi origin par hain, isliye admin me save kiya data
+(Projects, Skills, Profile, Blogs) seedha portfolio par dikhta hai — localStorage alag nahi hota.
+
+## Project structure
+
+| Path | Kaam |
+|---|---|
+| `index.html` | Portfolio home (hero, projects, skills, blogs, contact) |
+| `blog.html` / `post.html` | Blog list / single post (`post.html?id=...` ya `?slug=...`) |
+| `resume.html` | Web resume page |
+| `assets/Sahil_Majra_Resume.pdf` | Resume PDF — **Resume buttons yahi download karte hain** (apni PDF se replace karo) |
+| `assets/og-image.svg` | Social share preview image (Open Graph) |
+| `js/data-loader.js` | Admin localStorage data ko portfolio par render karta hai; blog merge/dedupe; contact form |
+| `data/blogs.json` | Blogs ka shared source (auto-blog yahi update karta hai) |
+| `admin/` | Admin panel (Dashboard, Blog Agent, All Blogs, Projects, Skills, Profile, Auto Blog, Settings) |
+| `scripts/generate-blog.js` + `scripts/topics.json` | Auto Blog generator (Gemini) + topics |
+| `sitemap.xml` / `robots.txt` | SEO files (neeche "SEO" dekho) |
+| `Sahil_Portfolio/` | Sirf purane URLs ke chhote redirect stubs (`index/blog/post/resume.html` → nayi root location). Safe to delete later. |
+| `docs/` | Purani files (blog fields guide docx, old portfolio README) — site se link nahi hain |
+
+## Deploy on GitHub Pages
+
+Repo me `.github/workflows/pages.yml` hai — `main` branch par **push = auto deploy**.
+
+1. GitHub repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. `main` par code push karo (ya Actions tab → "Deploy portfolio to GitHub Pages" → Run workflow).
+3. Workflow ke baad repo home par live URL dikhega, format:
+   `https://<username>.github.io/<repo-name>/`
+4. **SEO ke liye:** jo live URL mile, use `sitemap.xml` me `YOUR_DOMAIN` ki jagah
+   badlo aur `robots.txt` ki commented `Sitemap:` line uncomment kardo.
+
+Fallback (classic branch deploy): Settings → Pages → Source = "Deploy from a branch",
+branch `main`, folder `/ (root)`. Root par hi asli `index.html` hai aur `.nojekyll`
+included hai, isliye ye bhi kaam karega. **Ek time par sirf ek tareeka rakho.**
+
+### Admin live site par?
+
+Admin deploy me shaamil hai (taaki ek hi server/port par chale), lekin **search
+engines ke liye band** hai: admin pages par `noindex, nofollow` meta hai aur
+`robots.txt` me `/admin/` disallow hai. **Security note:** static site par admin
+password sirf basic protection hai — password SHA-256 hash me browser me save hota
+hai, lekin devtools se localStorage clear karke koi bhi bypass kar sakta hai. Asli
+security chahiye to admin ko kisi server backend / authenticated hosting ke peechhe
+rakhna padega. Live par ghumne wala URL hi kaafi "chhupa" nahi hai — password mazboot rakho.
+
+## Admin panel
+
+1. Pehli baar `admin/login.html` kholo → username `admin`, **naya password set karo**
+   (min. 6 characters). Password plain text kahin save nahi hota — sirf SHA-256 hash
+   (Web Crypto) browser me rehta hai. 5 galat attempts ke baad 5 minute lock.
+2. **Settings → Change Password** se password badlo.
+3. Sidebar: Dashboard, Blog Agent, All Blogs, Projects, Skills, Profile, Auto Blog, Settings.
+   (Experience / Services / Testimonials ke admin pages pehle hi hata diye gaye the;
+   un sections ka portfolio content waise hi dikhta hai.)
+4. Dashboard par nakli visitors/chart nahi hai — Latest blogs (5) aur Latest projects dikhte hain.
+
+### Blogs dedupe (Total Blogs = 4)
+
+`data/blogs.json` aur localStorage blogs merge hote waqt **slug** se dedupe hote hain
+(same blog ke alag `id` ho sakte hain admin vs file me). Later = admin-edited version
+jeet-ta hai. Ye Dashboard count, All Blogs, Blog Agent, `blog.html`, home page aur
+`post.html` — sab par ek hi rule hai, har blog ek baar dikhta hai. Purani duplicate
+entries admin load hone par auto-clean ho jati hain (normalize karke dobara save).
+
+## Links jo tumhe bharne hain (placeholders)
+
+Projects ke kuch links abhi tak mujhe nahi pata the — unhe `YOUR_*` placeholders rakha hai.
+Admin → **Projects** me har project edit karke sahi links daalo (portfolio par buttons
+auto-update honge). Wahi list yahan hai:
+
+| Project | Live link | GitHub link |
+|---|---|---|
+| Gym Website | **YOUR_LIVE_LINK** daalna hai | **YOUR_GITHUB_LINK** daalna hai |
+| Reelix | **YOUR_LIVE_LINK** daalna hai | **YOUR_GITHUB_LINK** daalna hai (tech stack bhi Admin me sahi karna — abhi `JavaScript, Web APIs` placeholder hai) |
+| Turbo Race | hai (ai.studio) | **YOUR_GITHUB_LINK** daalna hai |
+| This Portfolio | hai (`index.html`) | **YOUR_GITHUB_LINK** daalna hai |
+
+Baki jagah bharne wali jaankari:
+
+- **Social links** (LinkedIn, YouTube, Instagram, Facebook, WhatsApp): Admin → Settings
+  me URL daalo. Khaali rehne par wo links portfolio par hide ho jate hain (dead `#` nahi dikhte).
+  GitHub abhi `https://github.com/sahilmajra967-web` set hai.
+- **Resume PDF:** `assets/Sahil_Majra_Resume.pdf` auto-generated placeholder hai
+  (resume.html ke content se). Apni asli PDF usi naam se replace kar do.
+- **Testimonials:** home page ke "What They Say" section me abhi sample reviews hain —
+  asli feedback mile to Admin data se replace karna hoga (ya section hata sakte ho).
+
+## Contact form (Formspree → tumhare email par)
+
+Form abhi Formspree endpoint se juda hai, lekin ID placeholder hai
+(`js/data-loader.js` me `FORMSPREE_ENDPOINT = 'https://formspree.io/f/YOUR_FORMSPREE_ID'`).
+
+1. [formspree.io](https://formspree.io) par free account banao → **New Form**.
+2. Form ka email apna email (`sahilmajra967@gmail.com`) rakho aur activation email confirm karo.
+3. Form ki ID copy karo (endpoint `https://formspree.io/f/xxxxxx` jaisa dikhta hai).
+4. `js/data-loader.js` me `YOUR_FORMSPREE_ID` ki jagah apni ID daalo, commit/push karo.
+5. Site par ek test message bhejo — email aana chahiye.
+
+Tab tak form khaali/error submit nahi hone deta (validation hai), aur placeholder
+rehe to visitor ko seedha email likhne ko kaha jata hai (message sirf usi browser
+me backup save hota hai). EmailJS bhi use kar sakte ho — Formspree zyada simple hai.
+
+## Auto Blog (hafte me 3 baar: Mon / Wed / Fri)
+
+GitHub Actions `.github/workflows/auto-blog.yml` cron `30 4 * * 1,3,5` (UTC) par
+`scripts/generate-blog.js` chalata hai. Gemini API se naya post banta hai aur
+`data/blogs.json` me commit/push hota hai — live site par auto dikhne lagta hai.
+
+Setup:
+
+1. [Google AI Studio](https://aistudio.google.com/app/apikey) se free `GEMINI_API_KEY` banao.
+2. Repo → Settings → Secrets and variables → Actions → secret `GEMINI_API_KEY` add karo.
+3. (Optional) Variable `GEMINI_MODEL` set karke model badal sakte ho — default `gemini-2.5-flash`.
+4. Topics badalna hai to `scripts/topics.json` edit karo (used topics auto-skip hote hain — duplicate nahi banta).
+5. Manual test: Actions tab → "Auto Blog Generator" → **Run workflow**.
+
+Har generated post me ye fields hote hain: `id, slug, title, category, excerpt,
+content (600–900 words target), metaTitle, metaDescription, keywords, tags,
+readTime, date, coverImage`, plus `agentGenerated: true` / `aiGenerated: true` flag —
+`post.html` in posts par **"AI-generated"** badge dikhata hai.
+
+Admin ke **Auto Blog** page ka ON/OFF switch sirf *local* agent ko control karta hai
+(abhi **OFF** hai). GitHub wala auto-blog workflow ke schedule se chalta hai —
+use band karna hai to workflow me schedule comment kardo ya Actions me disable karo.
+
+Local test (bina GitHub ke):
+
+```bash
+export GEMINI_API_KEY=your_key_here
 node scripts/generate-blog.js
 ```
 
-Model: `gemini-2.5-flash` by default. Override with `GEMINI_MODEL=your-model` if Google retires it.
+## SEO
 
-### Blog Data Format
-
-Each blog post in `data/blogs.json` has these fields:
-
-```json
-{
-  "id": "bl_xxx",
-  "slug": "blog-title-slug",
-  "title": "Blog Title",
-  "category": "Web Development",
-  "excerpt": "Short summary...",
-  "content": "<h2>Heading</h2><p>Full HTML content...</p>",
-  "metaTitle": "SEO Title",
-  "metaDescription": "SEO Description",
-  "keywords": "keyword1, keyword2, keyword3",
-  "readTime": "4 min read",
-  "date": "2026-01-15",
-  "coverImage": ""
-}
-```
-
-### Frontend Display
-
-- `blog.html` — Lists all blogs from `data/blogs.json` + localStorage, newest first
-- `post.html` — Shows individual blog post by `?id=` parameter
-- Both automatically pick up new blogs from the data file
+Har page par title, meta description, Open Graph + Twitter tags (preview image:
+`assets/og-image.svg`), favicon. `sitemap.xml` aur `robots.txt` root par hain —
+live domain milte hi `YOUR_DOMAIN` replace karna (upar Deploy dekho). Naya blog
+add ho to uska `post.html?id=...` URL sitemap me manually add kar sakte ho (optional).
 
 ---
 

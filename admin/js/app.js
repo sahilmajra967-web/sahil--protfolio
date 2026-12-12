@@ -57,45 +57,33 @@
         role: 'Frontend Web Developer',
         about: 'I’m a Frontend <b>Web Developer</b> passionate about experimenting with new <b>skills and creativity.</b> Driven by learning and curiosity, I’m always looking to explore and learn new development skills.',
         photo: '',
-        resume: 'resume.html',
+        resume: 'assets/Sahil_Majra_Resume.pdf',
         hireMe: ''
       },
       projects: [
         {
-          id: 'prj_weather', title: 'Weather App',
-          description: 'A simple weather app that shows live weather using HTML, CSS, JavaScript and a free weather API.',
-          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: '#', githubLink: '',
-          category: 'Web', featured: true, thumb: 'WEATHER APP'
+          id: 'prj_gym', title: 'Gym Website',
+          description: 'A responsive gym website built with HTML, CSS and JavaScript in VS Code using OpenCode.',
+          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: 'YOUR_LIVE_LINK', githubLink: 'YOUR_GITHUB_LINK',
+          category: 'Web', featured: true, thumb: 'POWER GYM'
         },
         {
-          id: 'prj_gym', title: 'Gym Website',
-          description: 'A responsive gym website built with HTML, CSS and JavaScript.',
-          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: '#', githubLink: '',
-          category: 'Web', featured: true, thumb: 'POWER GYM'
+          id: 'prj_reelix', title: 'Reelix',
+          description: 'A browser-based video editor like CapCut — edit videos right in the browser.',
+          image: '', tech: ['JavaScript', 'Web APIs'], liveLink: 'YOUR_LIVE_LINK', githubLink: 'YOUR_GITHUB_LINK',
+          category: 'Web App', featured: true, thumb: 'REELIX'
         },
         {
           id: 'prj_turbo', title: 'Turbo Race Game',
           description: 'A bike and car racing game made on Google AI Studio.',
-          image: '', tech: ['Google AI Studio'], liveLink: 'https://turbo-dodge-highway-rider.ai.studio/', githubLink: '',
+          image: '', tech: ['Google AI Studio'], liveLink: 'https://turbo-dodge-highway-rider.ai.studio/', githubLink: 'YOUR_GITHUB_LINK',
           category: 'Game', featured: true, thumb: 'TURBO RACE'
         },
         {
-          id: 'prj_banner', title: 'YouTube Channel Banner',
-          description: 'PUBG Gaming Sahil YouTube channel banner designed for mobile.',
-          image: '', tech: ['Design'], liveLink: '#', githubLink: '',
-          category: 'Design', featured: false, thumb: 'PUBG GAMING'
-        },
-        {
-          id: 'prj_readme', title: 'Profile README',
-          description: 'GitHub profile README built with GitHub and Markdown.',
-          image: '', tech: ['GitHub', 'Markdown'], liveLink: 'https://github.com/sahilmajra967-web', githubLink: 'https://github.com/sahilmajra967-web',
-          category: 'GitHub', featured: false, thumb: 'README.md'
-        },
-        {
-          id: 'prj_notes', title: 'AI Tools Class Notes',
-          description: 'My class notes covering the AI tools I have learned.',
-          image: '', tech: ['Word', 'AI Tools'], liveLink: '#', githubLink: '',
-          category: 'Notes', featured: false, thumb: 'AI TOOLS'
+          id: 'prj_portfolio', title: 'This Portfolio',
+          description: 'My personal portfolio website with blogs and an admin panel, built with HTML, CSS and JavaScript.',
+          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: 'index.html', githubLink: 'YOUR_GITHUB_LINK',
+          category: 'Web', featured: false, thumb: 'SAHIL MAJRA'
         }
       ],
       skills: [
@@ -298,6 +286,15 @@
       if (!Array.isArray(p.tech)) p.tech = [];
       p.featured = !!p.featured;
     });
+
+    // One-time migration: untouched old default projects (Weather App,
+    // YouTube banner, ...) are replaced by the current default list, so
+    // browsers that saved the old defaults converge to the same projects.
+    const OLD_DEFAULT_PROJECT_IDS = ['prj_weather', 'prj_banner', 'prj_readme', 'prj_notes'];
+    if (data.projects.some((p) => OLD_DEFAULT_PROJECT_IDS.indexOf(p.id) > -1)) {
+      data.projects = base.projects.map((p) => Object.assign({}, p, { tech: p.tech.slice() }));
+    }
+    if (data.hero.resume === 'resume.html') data.hero.resume = 'assets/Sahil_Majra_Resume.pdf';
     data.blogs = dedupeBlogs(data.blogs.map(normalizeBlog));
 
     data.skills.forEach((s) => {
@@ -1225,7 +1222,7 @@
      --------------------------------------------------------- */
   function renderBlogs(view) {
     const blogs = state.data.blogs;
-    const postBase = window.location.pathname.indexOf('/Sahil_Portfolio/admin') > -1 ? '../post.html' : '../Sahil_Portfolio/post.html';
+    const postBase = '../post.html';
 
     const cards = blogs.length ? blogs.map((item, index) => `
       <article class="project-card">
@@ -1484,7 +1481,7 @@
      14c. Auto Blog - GitHub Actions + Gemini API
      --------------------------------------------------------- */
   function renderAutoBlog(view) {
-    const postBase = window.location.pathname.indexOf('/Sahil_Portfolio/admin') > -1 ? '../post.html' : '../Sahil_Portfolio/post.html';
+    const postBase = '../post.html';
     const agent = state.data.blogAgent || defaultAgentConfig();
     const blogs = state.data.blogs || [];
     const totalBlogs = blogs.length;

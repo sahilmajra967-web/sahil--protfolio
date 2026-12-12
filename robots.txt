@@ -1,0 +1,12 @@
+# SAHIL MAJRA Portfolio — robots.txt
+# Admin panel search engines ke liye band hai (admin pages par noindex meta bhi hai).
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /login.html
+Disallow: /admin.html
+Disallow: /Sahil_Portfolio/
+
+# Sitemap: apni asli live URL daalne ke baad neeche wali line uncomment karo
+# (aur sitemap.xml me YOUR_DOMAIN bhi badlo):
+# Sitemap: https://YOUR_DOMAIN/sitemap.xml

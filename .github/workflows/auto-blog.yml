@@ -28,6 +28,9 @@ jobs:
         run: node scripts/generate-blog.js
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Optional: repo Settings > Secrets and variables > Actions > Variables me GEMINI_MODEL set karo.
+          # Khali rehne par script ka default model (gemini-2.5-flash) chalega.
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
 
       - name: Configure Git
         run: |
@@ -36,10 +39,10 @@ jobs:
 
       - name: Commit and push new blog
         run: |
-          if git diff --quiet data/blogs.json Sahil_Portfolio/data/blogs.json; then
+          if git diff --quiet data/blogs.json; then
             echo "No new blog generated."
           else
-            git add data/blogs.json Sahil_Portfolio/data/blogs.json
+            git add data/blogs.json
             NEW_TITLE=$(node -e "
               const fs = require('fs');
               const blogs = JSON.parse(fs.readFileSync('data/blogs.json', 'utf8'));
