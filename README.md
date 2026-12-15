@@ -28,7 +28,7 @@ Portfolio aur admin ek hi origin par hain, isliye admin me save kiya data
 | `assets/og-image.svg` | Social share preview image (Open Graph) |
 | `js/data-loader.js` | Admin localStorage data ko portfolio par render karta hai; blog merge/dedupe; contact form |
 | `data/blogs.json` | Blogs ka shared source (auto-blog yahi update karta hai) |
-| `admin/` | Admin panel (Dashboard, Blog Agent, All Blogs, Projects, Skills, Profile, Auto Blog, Settings) |
+| `admin/` | Admin panel (Dashboard, All Blogs, Projects, Skills, Profile, Auto Blog, Settings) |
 | `scripts/generate-blog.js` + `scripts/topics.json` | Auto Blog generator (Gemini) + topics |
 | `sitemap.xml` / `robots.txt` | SEO files (neeche "SEO" dekho) |
 | `Sahil_Portfolio/` | Sirf purane URLs ke chhote redirect stubs (`index/blog/post/resume.html` → nayi root location). Safe to delete later. |
@@ -65,7 +65,7 @@ rakhna padega. Live par ghumne wala URL hi kaafi "chhupa" nahi hai — password 
    (min. 6 characters). Password plain text kahin save nahi hota — sirf SHA-256 hash
    (Web Crypto) browser me rehta hai. 5 galat attempts ke baad 5 minute lock.
 2. **Settings → Change Password** se password badlo.
-3. Sidebar: Dashboard, Blog Agent, All Blogs, Projects, Skills, Profile, Auto Blog, Settings.
+3. Sidebar: Dashboard, All Blogs, Projects, Skills, Profile, Auto Blog, Settings.
    (Experience / Services / Testimonials ke admin pages pehle hi hata diye gaye the;
    un sections ka portfolio content waise hi dikhta hai.)
 4. Dashboard par nakli visitors/chart nahi hai — Latest blogs (5) aur Latest projects dikhte hain.
@@ -74,7 +74,7 @@ rakhna padega. Live par ghumne wala URL hi kaafi "chhupa" nahi hai — password 
 
 `data/blogs.json` aur localStorage blogs merge hote waqt **slug** se dedupe hote hain
 (same blog ke alag `id` ho sakte hain admin vs file me). Later = admin-edited version
-jeet-ta hai. Ye Dashboard count, All Blogs, Blog Agent, `blog.html`, home page aur
+jeet-ta hai. Ye Dashboard count, All Blogs, `blog.html`, home page aur
 `post.html` — sab par ek hi rule hai, har blog ek baar dikhta hai. Purani duplicate
 entries admin load hone par auto-clean ho jati hain (normalize karke dobara save).
 

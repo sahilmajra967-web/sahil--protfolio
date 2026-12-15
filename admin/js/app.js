@@ -735,7 +735,6 @@
     projects: { title: 'Projects', subtitle: 'Add, edit and feature your work', render: renderProjects },
     skills: { title: 'Skills', subtitle: 'Manage your technical skill set', render: renderSkills },
     blogs: { title: 'All Blogs', subtitle: 'Write and manage your blog posts', render: renderBlogs },
-    blogAgent: { title: 'Blog Agent', subtitle: 'AI blog agent — topics, auto mode and one-click generation', render: renderBlogAgent },
     profile: { title: 'Profile', subtitle: 'Name, photo, resume link and about text', render: renderProfile },
     autoBlog: { title: 'Auto Blog', subtitle: 'AI-powered automatic blog generation', render: renderAutoBlog },
     settings: { title: 'Settings', subtitle: 'Contact, social links, SEO and security', render: renderSettings }
@@ -1323,7 +1322,7 @@
   }
 
   /* ---------------------------------------------------------
-     14b. Blog Agent - auto generate blogs daily
+     14b. Local blog generator (used by Auto Blog)
      --------------------------------------------------------- */
   const BLOG_TEMPLATES = [
     {
@@ -1398,83 +1397,8 @@
 
     saveData();
     saveAgentConfig();
-    toast('Blog agent published: "' + blog.title + '"');
+    toast('Auto blog published: "' + blog.title + '"');
     return blog;
-  }
-
-  function renderBlogAgent(view) {
-    const agent = state.data.blogAgent || defaultAgentConfig();
-    const today = new Date().toISOString().slice(0, 16).replace('T', ' ');
-
-    view.innerHTML = `
-      <div class="page-actions">
-        <div class="page-actions-left">
-          <span class="count-pill">${agent.enabled ? 'Active' : 'Paused'}</span>
-          ${agent.lastRun ? '<span class="badge badge-soft">Last run: ' + esc(new Date(agent.lastRun).toLocaleString()) + '</span>' : ''}
-        </div>
-        <div class="page-actions-right">
-          <button class="btn btn-ghost btn-sm" id="agentToggle">
-            <i class="fa-solid ${agent.enabled ? 'fa-toggle-on' : 'fa-toggle-off'}"></i>
-            ${agent.enabled ? 'Pause Agent' : 'Enable Agent'}
-          </button>
-          <button class="btn btn-primary btn-sm" id="agentRunNow">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Blog Now
-          </button>
-        </div>
-      </div>
-
-      <section class="card">
-        <div class="card-head"><div><h2>Agent Settings</h2><p>Configure when the agent auto-publishes blogs.</p></div></div>
-        <div class="grid-2 tight">
-          ${field({ name: 'agentFrequency', label: 'Frequency', type: 'select', value: agent.frequency, options: [{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }] })}
-          ${field({ name: 'agentTime', label: 'Time (24h)', value: agent.time, placeholder: '09:00' })}
-        </div>
-        <div class="field full">
-          <span>Categories</span>
-          <div class="tag-list" id="agentCategories">
-            ${(agent.categories || []).map(function (c) { return '<span class="tag">' + esc(c) + '</span>'; }).join('')}
-          </div>
-          <small class="help">Categories used when generating new blogs.</small>
-        </div>
-        <div class="save-bar">
-          <button class="btn btn-primary" id="agentSave"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><div><h2>Generated Blogs</h2><p>Blogs created by the agent.</p></div></div>
-        <div class="project-grid" id="agentGeneratedList">
-          ${agent.generated && agent.generated.length ? agent.generated.map(function (g) {
-            return '<article class="project-card"><div class="project-body"><div class="project-top"><span class="badge">' + esc(g.category) + '</span></div><h3>' + esc(g.title) + '</h3><p>' + esc(g.date) + '</p></div></article>';
-          }).join('') : emptyState('fa-robot', 'No blogs generated yet', 'Click “Generate Blog Now” to create your first auto-blog.')}
-        </div>
-      </section>
-
-      <div class="save-bar">
-        <p style="color:var(--muted);font-size:.78rem">Tip: The agent runs once per day at the set time when enabled. Blogs are saved as Draft so you can review before publishing.</p>
-      </div>
-    `;
-
-    $('#agentToggle', view).addEventListener('click', function () {
-      agent.enabled = !agent.enabled;
-      saveAgentConfig();
-      render();
-      toast(agent.enabled ? 'Blog agent enabled.' : 'Blog agent paused.');
-    });
-
-    $('#agentRunNow', view).addEventListener('click', function () {
-      generateBlog();
-      render();
-    });
-
-    $('#agentSave', view).addEventListener('click', function () {
-      agent.frequency = $('#agentFrequency', view).value;
-      agent.time = $('#agentTime', view).value;
-      const cats = $$('#agentCategories .tag', view).map(function (t) { return t.textContent; });
-      agent.categories = cats.length ? cats : agent.categories;
-      saveAgentConfig();
-      toast('Agent settings saved.');
-    });
   }
 
   /* ---------------------------------------------------------
@@ -1759,7 +1683,7 @@
     window.addEventListener('hashchange', render);
     window.addEventListener('resize', () => { if (!isMobile()) closeSidebar(); });
 
-    // Blog agent: auto-publish once per day when enabled and first opened today
+    // Auto Blog: auto-publish once per day when enabled and first opened today
     const agent = state.data.blogAgent;
     if (agent && agent.enabled) {
       const today = new Date().toISOString().slice(0, 10);
