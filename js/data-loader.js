@@ -78,8 +78,12 @@
     var photo = $('.hero .ph img');
     if (photo && hero.photo) photo.src = hero.photo;
 
-    if (hero.resume) {
-      $$('.res, #about .pill').forEach(function (link) { link.href = hero.resume; });
+    var resumeLink = hero.resume === 'assets/Sahil_Majra_Resume.pdf' ? 'resume.html' : hero.resume;
+    if (resumeLink) {
+      $$('.res, #about .pill').forEach(function (link) {
+        link.href = resumeLink;
+        link.removeAttribute('download');
+      });
     }
 
     // “Hire me” button — only shown when a link is set in the admin panel.
@@ -458,9 +462,28 @@
       '<textarea class="full" name="message" placeholder="Tell me about your project…" required></textarea>' +
       '<button class="full" type="submit">Send Message ↗</button>';
 
+    var layout = document.createElement('div');
+    layout.className = 'contact-layout';
+
+    var settings = (data && data.settings) || {};
+    var email = settings.email || 'sahilmajra967@gmail.com';
+    var location = settings.location || 'Kaithal, Haryana, India';
+    var side = document.createElement('aside');
+    side.className = 'contact-side';
+    side.innerHTML =
+      '<h3>Direct Contact</h3>' +
+      '<p>Email or call me directly for a quick response.</p>' +
+      '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>' +
+      (settings.phone ? '<a href="tel:' + esc(String(settings.phone).replace(/[^\d+]/g, '')) + '">' + esc(settings.phone) + '</a>' : '') +
+      (settings.whatsapp ? '<a href="' + esc(settings.whatsapp) + '" target="_blank" rel="noopener">WhatsApp ↗</a>' : '') +
+      '<span>' + esc(location) + '</span>';
+
+    layout.appendChild(form);
+    layout.appendChild(side);
+
     var heading = contact.querySelector('h2');
-    if (heading && heading.nextSibling) contact.insertBefore(form, heading.nextSibling);
-    else contact.insertBefore(form, contact.firstChild);
+    if (heading && heading.nextSibling) contact.insertBefore(layout, heading.nextSibling);
+    else contact.insertBefore(layout, contact.firstChild);
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();

@@ -57,7 +57,7 @@
         role: 'Frontend Web Developer',
         about: 'I’m a Frontend <b>Web Developer</b> passionate about experimenting with new <b>skills and creativity.</b> Driven by learning and curiosity, I’m always looking to explore and learn new development skills.',
         photo: '',
-        resume: 'assets/Sahil_Majra_Resume.pdf',
+        resume: 'resume.html',
         hireMe: ''
       },
       projects: [
@@ -294,7 +294,7 @@
     if (data.projects.some((p) => OLD_DEFAULT_PROJECT_IDS.indexOf(p.id) > -1)) {
       data.projects = base.projects.map((p) => Object.assign({}, p, { tech: p.tech.slice() }));
     }
-    if (data.hero.resume === 'resume.html') data.hero.resume = 'assets/Sahil_Majra_Resume.pdf';
+    if (data.hero.resume === 'assets/Sahil_Majra_Resume.pdf') data.hero.resume = 'resume.html';
     data.blogs = dedupeBlogs(data.blogs.map(normalizeBlog));
 
     data.skills.forEach((s) => {

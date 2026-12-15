@@ -329,11 +329,51 @@ document.getElementById('printBtn').addEventListener('click', function () {
   var data = readJSON('portfolio_data', null);
   if (data && typeof data !== 'object') data = null;
 
-  var hero = (data && data.hero) || {};
-  var settings = (data && data.settings) || {};
-  var projects = (data && Array.isArray(data.projects) ? data.projects : []);
-  var skills = (data && Array.isArray(data.skills) ? data.skills : []);
-  var timeline = (data && Array.isArray(data.timeline) ? data.timeline : []);
+  var defaults = {
+    hero: {
+      name: 'Sahil',
+      role: 'Frontend Web Developer',
+      about: 'Frontend web developer from Kaithal, Haryana, building responsive websites with HTML, CSS and JavaScript. Passionate about creativity, learning new development skills and using modern AI tools to design, build and improve real projects. Currently studying Digital Marketing with AI and the ITI Electrician trade.'
+    },
+    settings: {
+      email: 'sahilmajra967@gmail.com',
+      github: 'https://github.com/sahilmajra967-web',
+      location: 'Kaithal, Haryana, India'
+    },
+    projects: [
+      { title: 'Gym Website', tech: ['HTML', 'CSS', 'JavaScript'], description: 'A responsive gym website built with HTML, CSS and JavaScript in VS Code using OpenCode.' },
+      { title: 'Reelix', tech: ['JavaScript', 'Web APIs'], description: 'A browser-based video editor like CapCut — edit videos right in the browser.' },
+      { title: 'Turbo Race Game', tech: ['Google AI Studio'], description: 'A bike and car racing game made on Google AI Studio.', liveLink: 'https://turbo-dodge-highway-rider.ai.studio/' },
+      { title: 'This Portfolio', tech: ['HTML', 'CSS', 'JavaScript'], description: 'My personal portfolio website with blogs and an admin panel, built with HTML, CSS and JavaScript.', liveLink: 'index.html' }
+    ],
+    skills: [
+      { name: 'HTML', level: 90, category: 'Programming Languages' },
+      { name: 'CSS', level: 85, category: 'Programming Languages' },
+      { name: 'JavaScript', level: 75, category: 'Programming Languages' },
+      { name: 'ChatGPT', level: 80, category: 'Generative AI & LLMs' },
+      { name: 'Gemini', level: 78, category: 'Generative AI & LLMs' },
+      { name: 'Claude', level: 80, category: 'Generative AI & LLMs' },
+      { name: 'Google AI Studio', level: 75, category: 'Generative AI & LLMs' },
+      { name: 'Git', level: 75, category: 'Developer Tools' },
+      { name: 'GitHub', level: 80, category: 'Developer Tools' },
+      { name: 'VS Code', level: 88, category: 'Developer Tools' },
+      { name: 'OpenCode', level: 82, category: 'Developer Tools' }
+    ],
+    timeline: [
+      { type: 'experience', title: 'Frontend Web Developer', org: 'Self Projects', year: '2026\nPresent', description: 'Building responsive websites with HTML, CSS and JavaScript, including a gym website made with OpenCode in VS Code.' },
+      { type: 'experience', title: 'AI Tools Learner', org: 'AI Tools Class', year: '2026', description: 'Learning new AI tools in class and keeping organised notes on every tool covered.' },
+      { type: 'education', title: 'Digital Marketing with AI', org: 'Course', year: '2026\nCurrently', description: 'Learning digital marketing with the help of AI tools.' },
+      { type: 'education', title: 'ITI Electrician', org: 'Electricity Trade', year: '2026\nCurrently', description: 'ITI in the Electricity (Electrician) trade.' },
+      { type: 'education', title: '12th (HSC)', org: 'HSC Board', year: '', description: 'Higher Secondary Certificate (12th) from the HSC Board.' },
+      { type: 'education', title: '10th (SSC)', org: 'SSC Board', year: '', description: 'Secondary School Certificate (10th) from the SSC Board.' }
+    ]
+  };
+
+  var hero = Object.assign({}, defaults.hero, (data && data.hero) || {});
+  var settings = Object.assign({}, defaults.settings, (data && data.settings) || {});
+  var projects = (data && Array.isArray(data.projects) && data.projects.length ? data.projects : defaults.projects);
+  var skills = (data && Array.isArray(data.skills) && data.skills.length ? data.skills : defaults.skills);
+  var timeline = (data && Array.isArray(data.timeline) && data.timeline.length ? data.timeline : defaults.timeline);
 
   function $ (sel, root) { return (root || document).querySelector(sel); }
   function $$ (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -360,7 +400,7 @@ document.getElementById('printBtn').addEventListener('click', function () {
   if (portfolioEl) portfolioEl.href = 'index.html';
 
   var summaryEl = $('#resumeSummary');
-  if (summaryEl && hero.about) summaryEl.innerHTML = esc(hero.about);
+  if (summaryEl && hero.about) summaryEl.textContent = String(hero.about).replace(/<[^>]*>/g, '');
 
   var footerNameEl = $('#resumeFooterName');
   if (footerNameEl && hero.name && hero.role) footerNameEl.textContent = hero.name + ' — ' + hero.role;
@@ -390,10 +430,14 @@ document.getElementById('printBtn').addEventListener('click', function () {
     var list = projects.slice(0, 6);
     var html = list.map(function (p) {
       var tech = Array.isArray(p.tech) ? p.tech.join(' · ') : String(p.tech || '');
+      var links = [];
+      if (p.liveLink && !/^YOUR_/i.test(p.liveLink)) links.push('<a href="' + esc(p.liveLink) + '" target="_blank" rel="noopener">Live project</a>');
+      if (p.githubLink && !/^YOUR_/i.test(p.githubLink)) links.push('<a href="' + esc(p.githubLink) + '" target="_blank" rel="noopener">GitHub</a>');
       return '<div class="item">' +
         '<h3>' + esc(p.title) + '</h3>' +
         '<div class="sub">' + esc(tech) + '</div>' +
         (p.description ? '<p>' + esc(p.description) + '</p>' : '') +
+        (links.length ? '<p>' + links.join(' · ') + '</p>' : '') +
         '</div>';
     }).join('');
     container.innerHTML = '<h2>Selected Projects</h2>' + (html || '<p style="color:var(--muted);font-size:.78rem">No projects added yet.</p>');
@@ -463,6 +507,11 @@ document.getElementById('printBtn').addEventListener('click', function () {
     if (settings.github) items.push('<a href="' + esc(settings.github) + '" target="_blank" rel="noopener">github.com/' + esc(settings.github.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>');
     if (settings.location) items.push('<span>' + esc(settings.location) + '</span>');
     if (settings.phone) items.push('<span>📞 ' + esc(settings.phone) + '</span>');
+    ['linkedin', 'instagram', 'youtube', 'facebook', 'whatsapp'].forEach(function (key) {
+      if (settings[key]) {
+        items.push('<a href="' + esc(settings[key]) + '" target="_blank" rel="noopener">' + key.charAt(0).toUpperCase() + key.slice(1) + '</a>');
+      }
+    });
     container.innerHTML = items.length ? items.join('') : '<span>No contact details set.</span>';
   }
   renderContact();

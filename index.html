@@ -193,7 +193,13 @@ body::after{content:"";position:fixed;top:0;left:0;height:3px;width:calc(var(--p
 .card{transition:transform .4s,box-shadow .4s}
 .card:hover{transform:translateY(-8px);box-shadow:0 24px 60px #6a4be055}
 /* contact form */
-#contact form{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px;margin:0 auto 54px;width:100%;text-align:left}
+#contact .contact-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;max-width:860px;margin:0 auto 54px;width:100%;align-items:start}
+#contact form{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:none;margin:0;width:100%;text-align:left}
+#contact .contact-side{border:1px solid #ffffff1f;border-radius:18px;padding:22px;background:linear-gradient(180deg,#ffffff0d,#8b6cf710);text-align:left}
+#contact .contact-side h3{font-size:1.05rem;margin-bottom:8px}
+#contact .contact-side p{color:var(--mut);font-size:.78rem;line-height:1.55;margin-bottom:16px}
+#contact .contact-side a,#contact .contact-side span{display:block;font-size:.78rem;line-height:1.55;margin-top:10px;word-break:break-word}
+#contact .contact-side a{color:var(--pu)}
 #contact form .full{grid-column:1/-1}
 #contact input,#contact textarea{width:100%;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:13px 16px;color:#fff;font:inherit;font-size:16px;outline:0;transition:.25s}
 #contact input:focus,#contact textarea:focus{border-color:var(--pu);box-shadow:0 0 0 3px #8b6cf733}
@@ -204,6 +210,7 @@ body::after{content:"";position:fixed;top:0;left:0;height:3px;width:calc(var(--p
  header{flex-direction:row;font-size:.85rem;justify-content:space-between}nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:14px;padding:16px 6vw 20px;background:#0b0919f5;border-bottom:1px solid #ffffff14}nav.open{display:flex}#menuBtn{display:block}nav a{font-size:.95rem}.ai div{padding:20px 16px}
  .rail{flex-direction:column;overflow:visible;margin:0;padding:10px 0 30px;cursor:default}.card{flex:none;width:100%}
  #contact form{grid-template-columns:1fr}
+ #contact .contact-layout{grid-template-columns:1fr}
  .hero{grid-template-columns:1fr;justify-items:start;gap:26px;margin-top:30px;align-content:center}
  .hero .l,.hero .r{justify-self:start}.hero .ph{order:3;justify-self:center}
  .hero .r{order:2}.hero .l{order:1}
@@ -224,7 +231,7 @@ body::after{content:"";position:fixed;top:0;left:0;height:3px;width:calc(var(--p
 </style>
 </head>
 <body>
-<header><a href="#home">SAHIL <span class="pu">MAJRA</span></a><nav><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#certs">Profiles</a><a href="resume.html">Resume</a><a href="#blogs">Blogs</a><a href="#contact">Contact</a></nav><button id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button></header>
+<header><a href="#home">SAHIL <span class="pu">MAJRA</span></a><nav><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#certs">Profiles</a><a href="#blogs">Blogs</a><a href="#contact">Contact</a></nav><button id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button></header>
 
 <section id="home">
  <div class="hero">
@@ -235,14 +242,14 @@ body::after{content:"";position:fixed;top:0;left:0;height:3px;width:calc(var(--p
   <div class="hero-bottom">
    <p class="tag">I build fast, modern websites</p>
   </div>
- <a class="res" href="assets/Sahil_Majra_Resume.pdf" download>Resume ↗</a>
+ <a class="res" href="resume.html">Resume ↗</a>
 </section>
 
 <section id="about">
  <div class="about">
   <div class="rv"><h2><span class="pu">Creativity</span><br>Is My Passion</h2>
    <p>I’m a Frontend <b>Web Developer</b> passionate about experimenting with new <b>skills and creativity.</b> Driven by learning and curiosity, I’m always looking to explore and learn new development skills.</p>
-   <a class="pill" href="assets/Sahil_Majra_Resume.pdf" download>Resume ↗</a></div>
+   <a class="pill" href="resume.html">Resume ↗</a></div>
  </div>
 </section>
 
