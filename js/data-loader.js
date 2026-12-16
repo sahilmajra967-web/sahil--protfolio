@@ -262,7 +262,13 @@
       if (!byKey[key]) order.push(key);
       byKey[key] = blog;
     });
-    return order.map(function (key) { return byKey[key]; });
+    var unique = [];
+    order.forEach(function (key) {
+      var blog = byKey[key];
+      if (unique.some(function (u) { return String(u.slug || slugify(u.title)) === String(blog.slug || slugify(blog.title)); })) return;
+      unique.push(blog);
+    });
+    return unique;
   }
 
   function fetchAutoBlogs(urls) {
@@ -290,24 +296,24 @@
       var all = mergeBlogs(autoBlogs, localBlogs);
       if (!all.length) all = BLOG_SAMPLES;
 
-      all.sort(function (a, b) {
+      var newestFirst = all.slice().sort(function (a, b) {
         return new Date(b.date || 0) - new Date(a.date || 0);
       });
-
-      var latest = all.slice(0, 3);
+      var latest = newestFirst.slice(0, 3);
 
       var html = latest.map(function (item) {
         var img = item.image
           ? '<div class="cover" style="background-image:url(\'' + esc(item.image).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"><img src="' + esc(item.image) + '" alt="' + esc(item.title) + '" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
           : '<div class="cover">' + esc((item.category || 'BLOG').slice(0, 1)) + '</div>';
         var date = item.date ? new Date(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        var pageUrl = 'blog/' + encodeURIComponent(String(item.slug || slugify(item.title))) + '.html';
         return '<div data-body="' + esc(item.body.replace(/\n/g, '&#10;')) + '">' +
           img +
           '<small class="pu">' + esc(item.category) + '</small>' +
           (date ? '<div class="meta" style="font-size:.72rem;color:var(--mut);margin:6px 0 8px">' + esc(date) + '</div>' : '') +
-          '<h3 style="margin-top:8px"><a href="post.html?id=' + esc(item.id) + '" style="color:inherit">' + esc(item.title) + '</a></h3>' +
+          '<h3 style="margin-top:8px"><a href="' + pageUrl + '" style="color:inherit">' + esc(item.title) + '</a></h3>' +
           '<p>' + esc(item.excerpt) + '</p>' +
-          '<a href="post.html?id=' + esc(item.id) + '" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a>' +
+          '<a href="' + pageUrl + '" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a>' +
           '</div>';
       }).join('');
 
@@ -449,92 +455,83 @@
     var contact = document.getElementById('contact');
     if (!contact) return;
 
-    var form = document.createElement('form');
-    form.id = 'contactForm';
-    form.className = 'rv';
-    form.setAttribute('novalidate', '');
+    // The form + info card are part of the static markup in index.html, so
+    // this only wires up the form (no duplicate layout is injected).
+    var form = document.getElementById('contactForm');
+    if (!form) return;
+
     form.setAttribute('method', 'POST');
     form.setAttribute('action', FORMSPREE_ENDPOINT);
-    form.innerHTML =
-      '<input name="name" type="text" placeholder="Your name" autocomplete="name" required>' +
-      '<input name="email" type="email" placeholder="Your email" autocomplete="email" required>' +
-      '<input class="full" name="subject" type="text" placeholder="Subject (optional)">' +
-      '<textarea class="full" name="message" placeholder="Tell me about your project…" required></textarea>' +
-      '<button class="full" type="submit">Send Message ↗</button>';
+    form.setAttribute('novalidate', '');
 
-    var layout = document.createElement('div');
-    layout.className = 'contact-layout';
+    var nameInput = form.querySelector('[name="name"]');
+    var emailInput = form.querySelector('[name="email"]');
+    var messageInput = form.querySelector('[name="message"]');
+    var submitBtn = form.querySelector('[type="submit"]');
+    var status = form.querySelector('.form-status');
 
-    var settings = (data && data.settings) || {};
-    var email = settings.email || 'sahilmajra967@gmail.com';
-    var location = settings.location || 'Kaithal, Haryana, India';
-    var side = document.createElement('aside');
-    side.className = 'contact-side';
-    side.innerHTML =
-      '<h3>Direct Contact</h3>' +
-      '<p>Email or call me directly for a quick response.</p>' +
-      '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>' +
-      (settings.phone ? '<a href="tel:' + esc(String(settings.phone).replace(/[^\d+]/g, '')) + '">' + esc(settings.phone) + '</a>' : '') +
-      (settings.whatsapp ? '<a href="' + esc(settings.whatsapp) + '" target="_blank" rel="noopener">WhatsApp ↗</a>' : '') +
-      '<span>' + esc(location) + '</span>';
+    var saved = null;
+    try { saved = readJSON('contact_draft', null); } catch (e) { /* ignore */ }
+    if (saved) {
+      if (nameInput) nameInput.value = saved.name || '';
+      if (emailInput) emailInput.value = saved.email || '';
+      if (messageInput) messageInput.value = saved.message || '';
+    }
 
-    layout.appendChild(form);
-    layout.appendChild(side);
-
-    var heading = contact.querySelector('h2');
-    if (heading && heading.nextSibling) contact.insertBefore(layout, heading.nextSibling);
-    else contact.insertBefore(layout, contact.firstChild);
+    form.addEventListener('input', function () {
+      if (!nameInput || !emailInput || !messageInput) return;
+      try {
+        localStorage.setItem('contact_draft', JSON.stringify({
+          name: nameInput.value, email: emailInput.value, message: messageInput.value
+        }));
+      } catch (e) { /* ignore */ }
+    });
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
 
-      var name = form.querySelector('[name="name"]').value.trim();
-      var email = form.querySelector('[name="email"]').value.trim();
-      var subject = form.querySelector('[name="subject"]').value.trim();
-      var message = form.querySelector('[name="message"]').value.trim();
+      var name = (nameInput && nameInput.value || '').trim();
+      var email = (emailInput && emailInput.value || '').trim();
+      var message = (messageInput && messageInput.value || '').trim();
 
-      if (!name) return showToast('Please enter your name.', true);
+      if (!name) { showToast('Please enter your name.', true); if (status) { status.textContent = 'Please enter your name.'; status.className = 'form-status error'; } return; }
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Please enter a valid email address.', true);
       if (!message) return showToast('Please write a short message.', true);
 
-      var saveLocal = function () {
-        var messages = readJSON(MESSAGE_KEY, []);
-        if (!Array.isArray(messages)) messages = [];
-        messages.unshift({
-          id: 'msg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          name: name, email: email, subject: subject || 'Portfolio enquiry',
-          message: message, date: new Date().toISOString(), read: false
-        });
-        try { localStorage.setItem(MESSAGE_KEY, JSON.stringify(messages)); } catch (e) { /* local copy is only a backup */ }
-      };
-
-      var sendBtn = form.querySelector('[type="submit"]');
-      var finish = function (okText, errText) {
-        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send Message \u2197'; }
-        saveLocal();
-        if (okText) { form.reset(); showToast(okText, false); }
-        else showToast(errText, true);
-      };
-
       if (/YOUR_FORMSPREE_ID/i.test(FORMSPREE_ENDPOINT)) {
-        return finish(null, 'Form abhi setup nahi hai - seedha email karo: sahilmajra967@gmail.com');
+        if (status) {
+          status.textContent = 'Form abhi setup nahi hai — seedha email karo: sahilmajra967@gmail.com';
+          status.className = 'form-status error';
+        }
+        return;
       }
 
-      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending\u2026'; }
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+      if (status) { status.textContent = ''; status.className = 'form-status'; }
+
       Promise.resolve()
         .then(function () {
           return fetch(FORMSPREE_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ name: name, email: email, subject: subject || 'Portfolio enquiry', message: message })
+            body: JSON.stringify({ name: name, email: email, message: message })
           });
         })
         .then(function (res) {
-          if (res.ok) finish('Message sent! I will reply soon.', null);
-          else finish(null, 'Message nahi gaya. Dobara try karo ya seedha email karo: sahilmajra967@gmail.com');
+          if (res.ok) {
+            form.reset();
+            try { localStorage.removeItem('contact_draft'); } catch (e) { /* ignore */ }
+            if (status) { status.textContent = 'Message sent! I will reply soon.'; status.className = 'form-status ok'; }
+            showToast('Message sent', false);
+          } else {
+            if (status) { status.textContent = 'Message nahi gaya. Dobara try karo ya seedha email karo: sahilmajra967@gmail.com'; status.className = 'form-status error'; }
+          }
         })
         .catch(function () {
-          finish(null, 'Message nahi gaya. Internet check karke dobara try karo, ya seedha email karo: sahilmajra967@gmail.com');
+          if (status) { status.textContent = 'Message nahi gaya. Internet check karke dobara try karo, ya seedha email karo: sahilmajra967@gmail.com'; status.className = 'form-status error'; }
+        })
+        .then(function () {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send Message ↗'; }
         });
     });
   }
