@@ -176,6 +176,45 @@ footer{position:static;text-align:center;font-size:.75rem;color:var(--mut);line-
 .ai h3{font-size:1.1rem;margin-bottom:8px}.ai p{color:var(--mut);font-size:.75rem;line-height:1.5}
 #blogs,#skills,#certs{min-height:auto}
 .ai .chips{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;transform:none!important;margin-top:14px}
+
+/* Blogs section layout fix */
+#blogs{scroll-margin-top:110px}
+#blogs .ai{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:1100px;margin:0 auto;width:100%}
+#blogs .ai > div{display:flex;flex-direction:column;height:100%;padding:20px 24px;border-radius:28px;background:linear-gradient(180deg,#0e0b20 35%,#3a2890);border:1px solid #ffffff14;transition:.4s;overflow:hidden}
+#blogs .ai > div:hover{transform:translateY(-6px);box-shadow:0 20px 50px #6a4be066}
+#blogs .ai .cover{width:100%;height:140px;border-radius:20px;background:#1a1240;border:1px solid #ffffff14;display:grid;place-items:center;color:var(--mut);font-size:.8rem;margin-bottom:12px;overflow:hidden;position:relative}
+#blogs .ai .cover img{width:100%;height:100%;object-fit:cover;display:block}
+#blogs .ai .blog-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+#blogs .ai .blog-cat{color:var(--pu);font-size:.72rem;font-weight:700}
+#blogs .ai .blog-date{color:var(--mut);font-size:.72rem}
+#blogs .ai h3{font-size:clamp(1rem,1.6vw,1.25rem);margin:8px 0 8px;line-height:1.3;overflow-wrap:anywhere}
+#blogs .ai h3 a{color:inherit;text-decoration:none}
+#blogs .ai .blog-excerpt{color:var(--mut);font-size:.8rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 12px}
+#blogs .ai .rm{color:var(--pu);font-weight:700;font-size:.8rem;margin-top:auto;align-self:flex-start}
+#blogs .ai .rm:hover{text-decoration:underline}
+#blogs .ai .view-all-btn{color:var(--pu);font-weight:700;font-size:.8rem;text-decoration:none;display:inline-block;margin-top:8px}
+#blogs .ai .view-all-btn:hover{text-decoration:underline}
+@media(max-width:768px){#blogs .ai{grid-template-columns:repeat(2,1fr);gap:16px}}
+@media(max-width:480px){#blogs .ai{grid-template-columns:1fr}}
+/* New blog card layout — bx-* classes override older .ai rules via !important */
+.bx-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;gap:24px!important;max-width:1100px;margin:0 auto!important;align-items:stretch!important;width:100%}
+.bx-card{display:flex!important;flex-direction:column!important;padding:24px!important;background:linear-gradient(180deg,#0e0b20 30%,#241a58 75%,#5b3fd6)!important;border:1px solid #8b6cf744!important;border-radius:24px!important;transition:.4s!important;overflow:hidden!important;min-height:0!important}
+.bx-card:hover{transform:translateY(-6px)!important;box-shadow:0 20px 50px #6a4be066!important}
+.bx-meta{display:flex!important;justify-content:space-between!important;gap:12px!important;font-size:0.8rem!important;margin-bottom:6px!important}
+.bx-cat{color:var(--pu)!important;font-weight:700!important;font-size:0.8rem!important}
+.bx-date{color:var(--mut)!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;height:auto!important;font-size:0.8rem!important}
+.bx-title{margin:14px 0 10px!important;font-size:clamp(1.05rem,1.5vw,1.25rem)!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+.bx-title a{color:inherit!important;text-decoration:none!important}
+.bx-excerpt{color:var(--mut)!important;font-size:0.8rem!important;line-height:1.5!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important;margin-bottom:16px!important}
+.bx-read{color:var(--pu)!important;font-weight:700!important;font-size:0.8rem!important;margin-top:auto!important;align-self:flex-start!important;text-decoration:none!important}
+.bx-read:hover{text-decoration:underline!important}
+.bx-cover{width:100%!important;height:140px!important;border-radius:20px!important;background:#1a1240!important;border:1px solid #ffffff14!important;display:grid!important;place-items:center!important;color:var(--mut)!important;font-size:0.8rem!important;margin-bottom:12px!important;overflow:hidden!important;position:relative!important}
+.bx-cover img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.view-all-btn{color:#fff!important;font-weight:700!important;font-size:0.9rem!important;text-decoration:none!important;display:inline-flex!important;align-items:center!important;gap:8px!important;padding:12px 26px!important;border-radius:40px!important;border:1.5px solid var(--pu)!important;background:#1a1240!important;box-shadow:0 0 22px #6a4be0aa,inset 0 0 14px #6a4be066!important;transition:.3s!important}
+.view-all-btn:hover{box-shadow:0 0 40px #8b6cf7,inset 0 0 20px #6a4be066!important;transform:translateY(-2px)!important}
+@media(max-width:768px){.bx-grid{grid-template-columns:repeat(2,1fr)!important;gap:16px!important}}
+@media(max-width:480px){.bx-grid{grid-template-columns:1fr!important}}
+header a span{background:linear-gradient(90deg,#7a5cf0,#a48cff)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
 #cfab{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;border:0;background:none;padding:0;cursor:pointer;animation:bob 3s ease-in-out infinite}#cfab img{height:104px;width:auto;display:block;filter:drop-shadow(0 6px 18px #8b6cf7aa)}@keyframes bob{50%{transform:translateY(-8px)}}
 #cfab[hidden]{display:none}
 #cbox{position:fixed;right:20px;bottom:calc(128px + env(safe-area-inset-bottom,0px));z-index:70;width:min(360px,calc(100vw - 40px));height:min(440px,58vh);display:none;flex-direction:column;border-radius:26px;background:linear-gradient(180deg,#0e0b20,#1b1346);border:1px solid #ffffff1a;box-shadow:0 20px 60px #000a;overflow:hidden}
@@ -282,9 +321,9 @@ body::after{content:"";position:fixed;top:0;left:0;height:3px;width:calc(var(--p
 <section id="projects">
  <h2 class="ttl rv">I make Incredible<span>Projects</span></h2>
   <div class="rail" id="rail">
-   <div class="card"><div class="top"><span class="n">01</span><span>Web</span></div><h3>Champion Gym<br>Kaithal</h3><p class="pdesc">A premium responsive gym website with HTML, CSS and JavaScript, built for a Kaithal gym.</p><small><b>Technologies used</b>HTML, CSS &amp; JavaScript</small><div class="btns"><a class="pill" href="#" data-ph="YOUR_GYM_LIVE_LINK" title="Live link add karna hai (Admin > Projects)">Live ↗</a><a class="pill" href="https://github.com/sahilmajra967-web/champion-gym-kaithal" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div><div class="th t1">CHAMPION GYM<div class="go">↗</div></div></div>
-   <div class="card"><div class="top"><span class="n">02</span><span>Web App</span></div><h3>Reelix</h3><p class="pdesc">A CapCut-style browser video editor that lets you edit videos right in the browser.</p><small><b>Technologies used</b>HTML, CSS &amp; JavaScript</small><div class="btns"><a class="pill" href="#" data-ph="YOUR_REELIX_LIVE_LINK" title="Live link add karna hai (Admin > Projects)">Live ↗</a><a class="pill" href="https://github.com/sahilmajra967-web/reelix" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div><div class="th t2">REELIX<div class="go">↗</div></div></div>
-   <div class="card"><div class="top"><span class="n">03</span><span>Game</span></div><h3>Turbo Race<br>Game</h3><p class="pdesc">A bike and car racing game made on Google AI Studio.</p><small><b>Technologies used</b>Google AI Studio</small><div class="btns"><a class="pill" href="#" data-ph="YOUR_TURBO_RACE_LINK" title="Live link add karna hai (Admin > Projects)">Live ↗</a><a class="pill" href="#" data-ph="YOUR_GITHUB_LINK" title="GitHub link add karna hai (Admin > Projects)">GitHub ↗</a></div><div class="th t3">TURBO RACE<div class="go">↗</div></div></div>
+   <div class="card"><div class="top"><span class="n">01</span><span>Web</span></div><h3>Champion Gym<br>Kaithal</h3><p class="pdesc">A premium responsive gym website with HTML, CSS and JavaScript, built for a Kaithal gym.</p><small><b>Technologies used</b>HTML, CSS &amp; JavaScript</small><div class="btns"><a class="pill" href="https://github.com/sahilmajra967-web/champion-gym-kaithal" target="_blank" rel="noopener noreferrer">Live ↗</a><a class="pill" href="https://github.com/sahilmajra967-web/champion-gym-kaithal" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div><div class="th t1">CHAMPION GYM<div class="go">↗</div></div></div>
+   <div class="card"><div class="top"><span class="n">02</span><span>Web App</span></div><h3>Reelix</h3><p class="pdesc">A CapCut-style browser video editor that lets you edit videos right in the browser.</p><small><b>Technologies used</b>HTML, CSS &amp; JavaScript</small><div class="btns"><a class="pill" href="https://github.com/sahilmajra967-web/reelix" target="_blank" rel="noopener noreferrer">Live ↗</a><a class="pill" href="https://github.com/sahilmajra967-web/reelix" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div><div class="th t2">REELIX<div class="go">↗</div></div></div>
+   <div class="card"><div class="top"><span class="n">03</span><span>Game</span></div><h3>Turbo Race<br>Game</h3><p class="pdesc">A bike and car racing game made on Google AI Studio.</p><small><b>Technologies used</b>Google AI Studio</small><div class="btns"><a class="pill" href="https://turbo-dodge-highway-rider.ai.studio/" target="_blank" rel="noopener noreferrer">Live ↗</a><a class="pill" href="#" data-ph="YOUR_GITHUB_LINK" title="GitHub link add karna hai (Admin > Projects)">GitHub ↗</a></div><div class="th t3">TURBO RACE<div class="go">↗</div></div></div>
    <div class="card"><div class="top"><span class="n">04</span><span>Web</span></div><h3>This<br>Portfolio</h3><p class="pdesc">My personal portfolio website with blogs, an admin panel and a working contact form.</p><small><b>Technologies used</b>HTML, CSS &amp; JavaScript</small><div class="btns"><a class="pill" href="index.html">Live ↗</a><a class="pill" href="https://github.com/sahilmajra967-web/sahil--protfolio" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div><div class="th t4">SAHIL MAJRA<div class="go">↗</div></div></div>
  </div>
 </section>
@@ -335,18 +374,12 @@ body::after{content:"";position:fixed;top:0;left:0;height:3px;width:calc(var(--p
   <div><small class="pu">Education · 2026</small><h3 style="margin-top:8px">12th (HSC)</h3><p>Higher Secondary Certificate from the HSC Board.</p></div>
   <div><small class="pu">Education</small><h3 style="margin-top:8px">10th (SSC)</h3><p>Secondary School Certificate from the SSC Board.</p></div>
  </div>
- <div class="ai rv" id="p-profiles" style="max-width:960px;margin-top:22px;display:none">
-  <div><small class="pu">Coding Profile</small><h3 style="margin-top:8px">GitHub</h3><p>sahilmajra967-web</p><a href="https://github.com/sahilmajra967-web" target="_blank" rel="noopener noreferrer" class="pu" style="display:inline-block;margin-top:14px;font-size:.8rem">View profile ↗</a></div>
-  <div><small class="pu">Social Profile</small><h3 style="margin-top:8px">LinkedIn</h3><p>YOUR_LINKEDIN_LINK</p><a href="YOUR_LINKEDIN_LINK" target="_blank" rel="noopener noreferrer">Open LinkedIn ↗</a></div>
-  <div><small class="pu">Social Profile</small><h3 style="margin-top:8px">Instagram</h3><p>@778___________</p><a href="https://www.instagram.com/778___________" target="_blank" rel="noopener noreferrer">Open Instagram ↗</a></div>
-  <div><small class="pu">Social Profile</small><h3 style="margin-top:8px">Facebook</h3><p>Profile share link</p><a href="https://www.facebook.com/share/1AQcszbz2W/" target="_blank" rel="noopener noreferrer">Open Facebook ↗</a></div>
-  <div><small class="pu">Coding Profile</small><h3 style="margin-top:8px">YouTube</h3><p>YOUR_YOUTUBE_LINK</p><a href="YOUR_YOUTUBE_LINK" target="_blank" rel="noopener noreferrer">Open YouTube ↗</a></div>
- </div>
+ <div class="ai rv" id="certProfiles" style="max-width:960px;margin-top:22px"></div>
 </section>
 
 <section id="blogs">
  <h2 class="ttl rv">My<span>Blogs</span></h2>
- <div class="ai rv" style="max-width:960px">
+ <div class="bx-grid rv">
   <div data-body="In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.&#10;&#10;What I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.&#10;&#10;My tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew."><small class="pu">AI Tools</small><h3 style="margin-top:8px">AI Tools I Learned in Class</h3><p>A simple guide to the AI tools I explored for chat, video, music and voice.</p><a class="rm" href="blog/bl_sample_1.html" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a></div>
   <div data-body="I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.&#10;&#10;I started with a simple layout and then improved the design step by step, checking the result in the browser after every change.&#10;&#10;The biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix."><small class="pu">Web</small><h3 style="margin-top:8px">Building a Gym Website with OpenCode</h3><p>How I built a gym website with HTML, CSS and JavaScript inside VS Code.</p><a class="rm" href="blog/bl_sample_2.html" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a></div>
   <div data-body="Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.&#10;&#10;You can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.&#10;&#10;Making a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look."><small class="pu">Game</small><h3 style="margin-top:8px">Making Turbo Race on ai.studio</h3><p>My experience creating a bike and car racing game using Google AI Studio.</p><a class="rm" href="blog/bl_sample_3.html" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a></div>

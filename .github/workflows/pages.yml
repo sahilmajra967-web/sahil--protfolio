@@ -30,7 +30,10 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload site artifact (repo root = portfolio + admin)
+      - name: Exclude admin from live deployment
+        run: rm -rf admin admin.html login.html
+
+      - name: Upload site artifact (repo root = portfolio)
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'

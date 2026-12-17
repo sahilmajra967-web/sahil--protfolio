@@ -64,25 +64,25 @@
         {
           id: 'prj_gym', title: 'Gym Website',
           description: 'A responsive gym website built with HTML, CSS and JavaScript in VS Code using OpenCode.',
-          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: 'YOUR_LIVE_LINK', githubLink: 'YOUR_GITHUB_LINK',
+          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: 'https://github.com/sahilmajra967-web/champion-gym-kaithal', githubLink: 'https://github.com/sahilmajra967-web/champion-gym-kaithal',
           category: 'Web', featured: true, thumb: 'POWER GYM'
         },
         {
           id: 'prj_reelix', title: 'Reelix',
           description: 'A browser-based video editor like CapCut — edit videos right in the browser.',
-          image: '', tech: ['JavaScript', 'Web APIs'], liveLink: 'YOUR_LIVE_LINK', githubLink: 'YOUR_GITHUB_LINK',
+          image: '', tech: ['JavaScript', 'Web APIs'], liveLink: 'https://github.com/ritikakashyap09939-png/reelix', githubLink: 'https://github.com/ritikakashyap09939-png/reelix',
           category: 'Web App', featured: true, thumb: 'REELIX'
         },
         {
           id: 'prj_turbo', title: 'Turbo Race Game',
           description: 'A bike and car racing game made on Google AI Studio.',
-          image: '', tech: ['Google AI Studio'], liveLink: 'https://turbo-dodge-highway-rider.ai.studio/', githubLink: 'YOUR_GITHUB_LINK',
+          image: '', tech: ['Google AI Studio'], liveLink: 'https://turbo-dodge-highway-rider.ai.studio/', githubLink: 'YOUR_TURBO_RACE_LINK',
           category: 'Game', featured: true, thumb: 'TURBO RACE'
         },
         {
           id: 'prj_portfolio', title: 'This Portfolio',
           description: 'My personal portfolio website with blogs and an admin panel, built with HTML, CSS and JavaScript.',
-          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: 'index.html', githubLink: 'YOUR_GITHUB_LINK',
+          image: '', tech: ['HTML', 'CSS', 'JavaScript'], liveLink: 'index.html', githubLink: 'https://github.com/sahilmajra967-web/sahil--protfolio',
           category: 'Web', featured: false, thumb: 'SAHIL MAJRA'
         }
       ],
@@ -198,6 +198,7 @@
         facebook: '',
         whatsapp: '',
         chatbotLogo: '',
+        ogImage: 'assets/og-image.svg',
         seoTitle: 'Sahil — Frontend Web Developer | AI & Digital Marketing Portfolio',
         seoDescription: 'Sahil — Frontend web developer and AI & digital marketing learner from Kaithal, Haryana. Building responsive websites with HTML, CSS and JavaScript.'
       },
@@ -208,10 +209,9 @@
   function defaultAgentConfig() {
     return {
       enabled: false,
-      frequency: 'daily',
-      time: '09:00',
+      postsPerWeek: 3,
+      categories: ['AI Tools', 'Web Development', 'Frontend', 'CSS', 'JavaScript', 'Portfolio Tips', 'Career'],
       lastRun: null,
-      categories: ['AI Tools', 'Web Development', 'Digital Marketing', 'Career'],
       generated: []
     };
   }
@@ -735,6 +735,7 @@
     projects: { title: 'Projects', subtitle: 'Add, edit and feature your work', render: renderProjects },
     skills: { title: 'Skills', subtitle: 'Manage your technical skill set', render: renderSkills },
     blogs: { title: 'All Blogs', subtitle: 'Write and manage your blog posts', render: renderBlogs },
+    writeBlog: { title: 'Write Blog', subtitle: 'Create a new blog post', render: renderWriteBlog },
     profile: { title: 'Profile', subtitle: 'Name, photo, resume link and about text', render: renderProfile },
     autoBlog: { title: 'Auto Blog', subtitle: 'AI-powered automatic blog generation', render: renderAutoBlog },
     settings: { title: 'Settings', subtitle: 'Contact, social links, SEO and security', render: renderSettings }
@@ -822,7 +823,7 @@
       { label: 'Total Projects', value: data.projects.length, icon: 'fa-diagram-project', tone: 'violet', sub: data.projects.filter((p) => p.featured).length + ' featured' },
       { label: 'Total Skills', value: data.skills.length, icon: 'fa-chart-simple', tone: 'teal', sub: 'Across ' + new Set(data.skills.map((s) => s.category)).size + ' categories' },
       { label: 'Total Blogs', value: data.blogs.length, icon: 'fa-newspaper', tone: 'rose', sub: data.blogs.filter((b) => b.agentGenerated).length + ' auto-generated' },
-      { label: 'Auto Blogs', value: data.blogs.filter((b) => b.agentGenerated).length, icon: 'fa-robot', tone: 'amber', sub: 'AI-generated posts' }
+      { label: 'Auto Blogs', value: data.blogs.filter((b) => b.agentGenerated && b.status !== 'Draft' && b.test !== true).length, icon: 'fa-robot', tone: 'amber', sub: 'Published AI-generated posts' }
     ];
 
     const fmtBlogDate = (d) => {
@@ -1004,9 +1005,8 @@
             ${(project.tech || []).map((tech) => `<span class="tag">${esc(tech)}</span>`).join('') || '<span class="tag">No tags</span>'}
           </div>
           <div class="link-row">
-            ${project.liveLink && project.liveLink !== '#' ? `<a class="text-link" href="${esc(project.liveLink)}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live</a>` : ''}
-            ${project.githubLink ? `<a class="text-link" href="${esc(project.githubLink)}" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>` : ''}
-            ${!project.liveLink && !project.githubLink ? '<span class="text-muted">No links</span>' : ''}
+            ${project.liveLink && !/^YOUR_/i.test(project.liveLink) && project.liveLink !== '#' ? `<a class="text-link" href="${esc(project.liveLink)}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live</a>` : `<span class="tag" style="background:var(--danger-soft);color:var(--danger);font-size:.65rem">Link missing</span>`}
+            ${project.githubLink && !/^YOUR_/i.test(project.githubLink) && project.githubLink !== '#' ? `<a class="text-link" href="${esc(project.githubLink)}" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>` : `<span class="tag" style="background:var(--danger-soft);color:var(--danger);font-size:.65rem">Link missing</span>`}
           </div>
         </div>
       </article>`).join('') : emptyState('fa-diagram-project', 'No projects yet', 'Click “Add project” to create your first one.');
@@ -1222,8 +1222,21 @@
   function renderBlogs(view) {
     const blogs = state.data.blogs;
     const postBase = '../post.html';
+    const filter = view.dataset.blogFilter || 'all';
 
-    const cards = blogs.length ? blogs.map((item, index) => `
+    const filtered = blogs.filter(b => {
+      if (filter === 'draft') return b.status === 'Draft';
+      if (filter === 'published') return b.status === 'Published';
+      return true;
+    });
+
+    const statusBadge = (s) => {
+      if (s === 'Published') return '<span class="badge badge-soft">Published</span>';
+      if (s === 'Draft') return '<span class="badge">Draft</span>';
+      return '<span class="badge">' + esc(s || 'Draft') + '</span>';
+    };
+
+    const cards = filtered.length ? filtered.map((item, index) => `
       <article class="project-card">
         <div class="project-media ${item.image ? 'has-image' : 'media-' + (index % 5)}"
              ${item.image ? `style="background-image:url('${String(item.image).replace(/'/g, '%27')}')"` : ''}>
@@ -1231,30 +1244,51 @@
         </div>
         <div class="project-body">
           <div class="project-top">
-            <span class="badge">${esc(item.category || 'Blog')}</span>
+            <span class="badge">${esc(item.category || 'Blog')}</span> ${statusBadge(item.status || 'Draft')}
             <div class="row-actions">
               <button class="icon-btn sm" data-edit-blog="${esc(item.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
               <button class="icon-btn sm danger" data-delete-blog="${esc(item.id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           </div>
-          <h3><a href="${postBase}?id=${esc(item.id)}" target="_blank" rel="noopener" style="color:inherit">${esc(item.title)}</a></h3>
-          <p>${esc(item.excerpt || 'No excerpt yet.')}</p>
+          <h3 style="overflow-wrap:anywhere"><a href="${postBase}?id=${esc(item.id)}" target="_blank" rel="noopener" style="color:inherit">${esc(item.title)}</a></h3>
+          <p style="color:var(--muted);font-size:.8rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(item.excerpt || 'No excerpt yet.')}</p>
+          <div style="margin-top:auto;font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px">
+            <span>${esc(item.date || '')}</span>
+            <span>${item.tags ? item.tags.split(',').map(t=>'<span class="tag" style="margin-left:4px">'+esc(t.trim())+'</span>').join('') : ''}</span>
+          </div>
         </div>
-      </article>`).join('') : emptyState('fa-newspaper', 'No blogs yet', 'Click “Add blog” to publish your first post.');
+      </article>`).join('') : emptyState('fa-newspaper', 'No blogs yet', 'Click “Write Blog” to publish your first post.');
+
+    const draftCount = blogs.filter(b => b.status === 'Draft').length;
+    const pubCount = blogs.filter(b => b.status === 'Published').length;
 
     view.innerHTML = `
       <div class="page-actions">
         <div class="page-actions-left">
           <span class="count-pill">${blogs.length} blog${blogs.length === 1 ? '' : 's'}</span>
+          <span class="badge badge-soft">${pubCount} published</span>
+          <span class="badge">${draftCount} draft</span>
         </div>
         <div class="page-actions-right">
-          <button class="btn btn-primary btn-sm" id="addBlog"><i class="fa-solid fa-plus"></i> Add blog</button>
+          <div class="field" style="margin:0;display:flex;align-items:center;gap:6px">
+            <span style="font-size:.76rem;color:var(--muted)">Filter:</span>
+            <select id="blogFilter" style="padding:6px 10px;font-size:.78rem;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text)">
+              <option value="all" ${filter==='all'?'selected':''}>All</option>
+              <option value="published" ${filter==='published'?'selected':''}>Published</option>
+              <option value="draft" ${filter==='draft'?'selected':''}>Draft</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addBlog"><i class="fa-solid fa-plus"></i> Write Blog</button>
         </div>
       </div>
       <div class="project-grid">${cards}</div>
     `;
 
     $('#addBlog', view).addEventListener('click', () => openBlogModal(null));
+    $('#blogFilter', view).addEventListener('change', function () {
+      view.dataset.blogFilter = this.value;
+      renderBlogs(view);
+    });
 
     view.querySelectorAll('[data-edit-blog]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -1270,55 +1304,130 @@
         state.data.blogs = state.data.blogs.filter((b) => b.id !== item.id);
         saveData();
         toast('Blog deleted.', 'info');
-        render();
+        renderBlogs(view);
       });
     });
   }
 
-  function openBlogModal(blog) {
-    const isNew = !blog;
-    const item = blog || { category: '', title: '', excerpt: '', body: '', image: '' };
+  function renderWriteBlog(view) {
+    const item = { category: '', title: '', slug: '', excerpt: '', body: '', image: '', tags: '', metaTitle: '', metaDescription: '', keywords: '', readTime: '', date: new Date().toISOString().slice(0, 10), status: 'Published' };
+    const seoPreview = () => {
+      const t = (document.getElementById('wb_metaTitle') || {}).value || item.title;
+      const d = (document.getElementById('wb_metaDesc') || {}).value || item.excerpt;
+      return '<div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)"><div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">SEO Preview</div><div style="font-weight:700;color:var(--text-strong);font-size:1rem;margin-bottom:4px">' + esc(t || '') + '</div><div style="color:var(--muted);font-size:.86rem;line-height:1.5">' + esc(d || '') + '</div></div>';
+    };
 
-    const body = `
-      <div class="grid-2 tight">
-        ${field({ name: 'category', label: 'Category', value: item.category, placeholder: 'AI Tools, Web, Game…' })}
-        ${field({ name: 'title', label: 'Title', value: item.title, required: true, placeholder: 'My blog title' })}
-        ${field({ name: 'date', label: 'Date', type: 'date', value: item.date || '', placeholder: '' })}
-      </div>
-      ${field({ name: 'excerpt', label: 'Short summary (card text)', type: 'textarea', value: item.excerpt, rows: 2, required: true, full: true, placeholder: '1-2 line summary shown on the blog card.' })}
-      ${field({ name: 'body', label: 'Full blog content', type: 'textarea', value: item.body, rows: 8, required: true, full: true, placeholder: 'Write the full blog. Use a blank line for a new paragraph.' })}
-      ${imageField('image', 'Cover image (optional)', item.image)}
+    view.innerHTML = `
+      <form id="writeBlogForm" class="stack" novalidate>
+        <div class="grid-2 tight">
+          ${field({ name: 'title', label: 'Title *', value: item.title, required: true, placeholder: 'My blog title', full: true })}
+          ${field({ name: 'slug', label: 'Slug *', value: item.slug, required: true, placeholder: 'my-blog-title', help: 'URL-friendly, used in post.html?id=slug' })}
+          ${field({ name: 'category', label: 'Category', value: item.category, placeholder: 'AI Tools, Web, Game…' })}
+          ${field({ name: 'status', label: 'Status', type: 'select', value: item.status, options: [{ value: 'Published', label: 'Published' }, { value: 'Draft', label: 'Draft' }] })}
+          ${field({ name: 'date', label: 'Date', type: 'date', value: item.date })}
+        </div>
+        ${field({ name: 'excerpt', label: 'Short summary (excerpt) *', type: 'textarea', value: item.excerpt, rows: 3, required: true, full: true, placeholder: '1-2 line summary shown on the blog card.' })}
+        ${field({ name: 'tags', label: 'Tags (comma separated)', value: item.tags, full: true, placeholder: 'AI, JavaScript, Web Development' })}
+        ${field({ name: 'body', label: 'Full blog content *', type: 'textarea', value: item.body, rows: 12, required: true, full: true, placeholder: 'Write the full blog. Use a blank line for a new paragraph.' })}
+        ${imageField('image', 'Cover image (optional)', item.image)}
+        <section class="card" style="margin-top:14px">
+          <div class="card-head"><div><h2>SEO Settings</h2><p>Meta title, description and keywords for search engines</p></div></div>
+          <div class="grid-2 tight">
+            ${field({ name: 'metaTitle', label: 'Meta title', value: item.metaTitle, placeholder: 'SEO title (max 60 chars)' })}
+            ${field({ name: 'metaDescription', label: 'Meta description', value: item.metaDescription, placeholder: 'SEO description (max 160 chars)' })}
+            ${field({ name: 'keywords', label: 'Keywords (comma separated)', value: item.keywords, placeholder: 'keyword1, keyword2, keyword3' })}
+          </div>
+          <div id="wbSeoPreview" style="margin-top:10px"></div>
+        </section>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:8px">Read time is calculated automatically from the content.</div>
+        <div class="save-bar">
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Blog</button>
+        </div>
+      </form>
     `;
 
-    openModal(isNew ? 'Add Blog' : 'Edit Blog', body, (form) => {
+    const form = $('#writeBlogForm', view);
+    bindImageFields(form, form);
+
+    // Auto-generate slug from title
+    const titleInput = form.querySelector('[name="title"]');
+    const slugInput = form.querySelector('[name="slug"]');
+    if (titleInput && slugInput) {
+      titleInput.addEventListener('input', function () {
+        if (!slugInput.value.trim()) {
+          slugInput.value = slugify(this.value);
+        }
+        // Update SEO preview
+        const metaTitle = form.querySelector('[name="metaTitle"]');
+        const metaDesc = form.querySelector('[name="metaDescription"]');
+        const preview = $('#wbSeoPreview', view);
+        if (preview) preview.innerHTML = seoPreview();
+      });
+    }
+
+    // Auto read time on body change
+    const bodyInput = form.querySelector('[name="body"]');
+    const readTimeDisplay = document.createElement('div');
+    readTimeDisplay.style.fontSize = '.72rem';
+    readTimeDisplay.style.color = 'var(--muted)';
+    readTimeDisplay.style.marginTop = '6px';
+    bodyInput?.parentNode?.insertAdjacentElement('afterend', readTimeDisplay);
+    function updateReadTime() {
+      const words = String(bodyInput.value || '').trim().split(/\s+/).filter(Boolean).length;
+      const mins = Math.max(1, Math.ceil(words / 200));
+      readTimeDisplay.textContent = 'Estimated read time: ' + mins + ' min read';
+    }
+    bodyInput?.addEventListener('input', updateReadTime);
+    updateReadTime();
+
+    // SEO preview updates
+    ['metaTitle','metaDescription'].forEach(function (name) {
+      const inp = form.querySelector('[name="'+name+'"]');
+      if (inp) inp.addEventListener('input', function () {
+        const preview = $('#wbSeoPreview', view);
+        if (preview) preview.innerHTML = seoPreview();
+      });
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
       const values = formValues(form);
       const errors = {};
       if (!values.title.trim()) errors.title = 'Title is required.';
+      if (!values.slug.trim()) errors.slug = 'Slug is required.';
+      else if (!/^[a-z0-9-]+$/.test(values.slug)) errors.slug = 'Slug must be lowercase letters, numbers and hyphens only.';
       if (!values.excerpt.trim()) errors.excerpt = 'Short summary is required.';
       if (!values.body.trim()) errors.body = 'Blog content is required.';
       if (Object.keys(errors).length) return showErrors(form, errors);
 
+      const words = String(values.body || '').trim().split(/\s+/).filter(Boolean).length;
+      const readTime = Math.max(1, Math.ceil(words / 200)) + ' min read';
+
       const saved = {
-        id: item.id || uid('bl'),
-        slug: item.slug || slugify(item.title || values.title),
-        agentGenerated: !!item.agentGenerated,
+        id: uid('bl'),
+        slug: values.slug.trim(),
+        status: values.status || 'Published',
+        agentGenerated: false,
         category: values.category.trim() || 'Blog',
         title: values.title.trim(),
         date: values.date.trim(),
         excerpt: values.excerpt.trim(),
+        tags: values.tags.trim(),
         body: values.body.trim(),
-        image: values.image
+        image: values.image,
+        metaTitle: values.metaTitle.trim(),
+        metaDescription: values.metaDescription.trim(),
+        keywords: values.keywords.trim(),
+        readTime: readTime,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       };
 
-      const index = state.data.blogs.findIndex((b) => b.id === saved.id);
-      if (index > -1) state.data.blogs[index] = saved;
-      else state.data.blogs.unshift(saved);
-
+      state.data.blogs.unshift(saved);
       saveData();
-      closeModal();
-      toast(isNew ? 'Blog added.' : 'Blog updated.');
-      render();
-    }, isNew ? 'Add blog' : 'Save changes');
+      toast('Blog saved: "' + saved.title + '"');
+      navigate('blogs');
+    });
   }
 
   /* ---------------------------------------------------------
@@ -1402,14 +1511,47 @@
   }
 
   /* ---------------------------------------------------------
-     14c. Auto Blog - GitHub Actions + Gemini API
+     14c. Auto Blog - GitHub Actions + config file
      --------------------------------------------------------- */
+  async function fetchGitHubActionsStatus() {
+    try {
+      const res = await fetch('https://api.github.com/repos/sahilmajra967-web/sahil--protfolio/actions/workflows/auto-blog.yml/runs?per_page=3', {
+        headers: { Accept: 'application/vnd.github+json' },
+        cache: 'no-store'
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.workflow_runs || [];
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function downloadConfigFile() {
+    const config = state.data.blogAgent || defaultAgentConfig();
+    const exportConfig = {
+      enabled: config.enabled,
+      postsPerWeek: config.postsPerWeek || 3,
+      topics: config.categories || []
+    };
+    const blob = new Blob([JSON.stringify(exportConfig, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'auto-blog-config.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('Config file downloaded: auto-blog-config.json');
+  }
+
   function renderAutoBlog(view) {
     const postBase = '../post.html';
     const agent = state.data.blogAgent || defaultAgentConfig();
     const blogs = state.data.blogs || [];
     const totalBlogs = blogs.length;
-    const agentBlogs = blogs.filter(b => b.agentGenerated).length;
+    const agentBlogs = blogs.filter(b => b.agentGenerated && b.status !== 'Draft' && !(b.test === true)).length;
 
     view.innerHTML = `
       <div class="page-actions">
@@ -1423,21 +1565,22 @@
             ${agent.enabled ? 'Auto Blog: ON' : 'Auto Blog: OFF'}
           </button>
           <button class="btn btn-primary btn-sm" id="autoBlogRunNow">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Blog Now (Local)
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Add sample draft (test only)
           </button>
         </div>
       </div>
 
       <section class="card">
         <div class="card-head"><div><h2>GitHub Actions Status</h2><p>Auto Blog runs via GitHub Actions on Mon/Wed/Fri at 4:30 AM UTC.</p></div></div>
+        <div id="autoBlogStatus" style="margin-top:10px;color:var(--muted);font-size:.78rem;">Loading status…</div>
         <div class="grid-2 tight">
-          ${field({ name: 'autoBlogEnabled', label: 'Auto Blog Enabled', type: 'select', value: agent.enabled ? 'true' : 'false', options: [{ value: 'true', label: 'Enabled' }, { value: 'false', label: 'Disabled' }] })}
-          ${field({ name: 'autoBlogFrequency', label: 'Local Agent Frequency', type: 'select', value: agent.frequency, options: [{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }] })}
+          ${field({ name: 'autoBlogPostsPerWeek', label: 'Posts per week', type: 'select', value: String(agent.postsPerWeek || 3), options: [{ value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }, { value: '5', label: '5' }] })}
         </div>
-        <div class="field full">
+        <div style="margin-top:8px;color:var(--muted);font-size:.78rem;">GitHub Actions: Mon, Wed, Fri, 10:00 AM IST (4:30 AM UTC)</div>
+        <div class="field full" style="margin-top: 16px;">
           <span>Topics for Auto Generation</span>
-          <div class="tag-list" id="autoBlogTopics">
-            ${(agent.categories || []).map(function (c) { return '<span class="tag">' + esc(c) + '</span>'; }).join('')}
+          <div class="tag-list" id="autoBlogTopics" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+            ${(agent.categories || []).map(function (c) { return '<span class="tag" style="position:relative;padding-right:22px;"><span style="margin-right:6px;">' + esc(c) + '</span><i class="fa-solid fa-xmark" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:0.55rem;color:var(--muted);"></i></span>'; }).join('')}
           </div>
           <div class="field full" style="margin-top: 10px;">
             ${field({ name: 'newTopic', label: 'Add new topic', placeholder: 'e.g., React hooks tutorial', help: 'Press Enter to add' })}
@@ -1446,7 +1589,9 @@
         </div>
         <div class="save-bar">
           <button class="btn btn-primary" id="autoBlogSave"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+          <button class="btn btn-ghost btn-sm" id="autoBlogDownloadConfig"><i class="fa-solid fa-download"></i> Download config file</button>
         </div>
+        <p style="color:var(--muted);font-size:.78rem;margin-top:10px;">Is file ko repo ke scripts/ folder mein replace karke commit aur push karo.</p>
       </section>
 
       <section class="card">
@@ -1473,9 +1618,34 @@
       </section>
 
       <div class="save-bar">
-        <p style="color:var(--muted);font-size:.78rem">Note: The local "Generate Blog Now" button creates blogs instantly in your browser. The GitHub Actions workflow creates blogs on the server and commits them to the repo automatically.</p>
+        <p style="color:var(--muted);font-size:.78rem">Local button sirf test draft banata hai. Asli blogs GitHub Actions workflow Gemini API se likhta hai aur repo mein commit karta hai.</p>
       </div>
     `;
+
+    // Load GitHub Actions status
+    fetchGitHubActionsStatus().then(function (runs) {
+      const statusEl = $('#autoBlogStatus', view);
+      if (!statusEl) return;
+      if (!runs) {
+        statusEl.textContent = 'Status load nahi ho paaya.';
+        return;
+      }
+      if (!runs.length) {
+        statusEl.textContent = 'Koi run nahi mila.';
+        return;
+      }
+      const list = runs.map(function (run) {
+        const status = run.status;
+        const conclusion = run.conclusion;
+        let badge = 'Pending';
+        if (status === 'completed') badge = conclusion === 'success' ? 'Success' : ('Failed: ' + (conclusion || 'unknown'));
+        else if (status === 'in_progress') badge = 'Running';
+        else badge = status;
+        const date = new Date(run.created_at || '').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        return '<div style="margin-bottom:6px;font-size:.76rem;"><strong>' + esc(run.name || 'Auto Blog') + '</strong> — <span style="color:' + (badge === 'Success' ? 'var(--success)' : badge === 'Failed' || badge.startsWith('Failed') ? 'var(--danger)' : 'var(--muted)') + ')">' + esc(badge) + '</span> · ' + esc(date) + '</div>';
+      }).join('');
+      statusEl.innerHTML = '<strong>Pichle 3 runs:</strong><div style="margin-top:6px;">' + list + '</div>';
+    });
 
     $('#autoBlogToggle', view).addEventListener('click', function () {
       agent.enabled = !agent.enabled;
@@ -1489,29 +1659,34 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating...';
       try {
-        const newBlog = await generateBlogViaAPI();
+        const newBlog = addSampleDraft();
         if (newBlog) {
-          toast('Blog generated: "' + newBlog.title + '"');
+          toast('Test draft added: "' + newBlog.title + '"');
         } else {
-          toast('Failed to generate blog. Check console for details.', 'error');
+          toast('Failed to add draft.', 'error');
         }
       } catch (err) {
         console.error(err);
-        toast('Error generating blog: ' + err.message, 'error');
+        toast('Error adding draft: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Blog Now (Local)';
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Add sample draft (test only)';
         render();
       }
     });
 
     $('#autoBlogSave', view).addEventListener('click', function () {
-      agent.enabled = $('#autoBlogEnabled', view).value === 'true';
-      agent.frequency = $('#autoBlogFrequency', view).value;
-      const cats = $$('#autoBlogTopics .tag', view).map(function (t) { return t.textContent; });
-      agent.categories = cats.length ? cats : agent.categories;
+      agent.postsPerWeek = Number($('#autoBlogPostsPerWeek', view).value) || 3;
+      const cats = $$('#autoBlogTopics .tag', view).map(function (t) {
+        return t.querySelector('span')?.textContent || t.textContent;
+      }).filter(Boolean);
+      agent.categories = cats.length ? cats : (agent.categories || []);
       saveAgentConfig();
       toast('Auto Blog settings saved.');
+    });
+
+    $('#autoBlogDownloadConfig', view).addEventListener('click', function () {
+      downloadConfigFile();
     });
 
     // Handle new topic input
@@ -1523,11 +1698,15 @@
           const topic = this.value.trim();
           if (topic) {
             const tagList = $('#autoBlogTopics', view);
-            if (!tagList.querySelector('.tag[data-topic="' + esc(topic) + '"]')) {
+            const exists = Array.from(tagList.querySelectorAll('.tag')).some(function (t) {
+              return (t.querySelector('span')?.textContent || t.textContent) === topic;
+            });
+            if (!exists) {
               const tag = document.createElement('span');
               tag.className = 'tag';
-              tag.dataset.topic = topic;
-              tag.innerHTML = esc(topic) + ' <i class="fa-solid fa-xmark" style="margin-left:6px;cursor:pointer;font-size:0.6rem;"></i>';
+              tag.style.position = 'relative';
+              tag.style.paddingRight = '22px';
+              tag.innerHTML = '<span style="margin-right:6px;">' + esc(topic) + '</span><i class="fa-solid fa-xmark" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:0.55rem;color:var(--muted);"></i>';
               tag.querySelector('i').addEventListener('click', function () { tag.remove(); });
               tagList.appendChild(tag);
             }
@@ -1536,12 +1715,43 @@
         }
       });
     }
+
+    // Delete topic on x click (delegated)
+    $('#autoBlogTopics', view).addEventListener('click', function (e) {
+      const x = e.target.closest('.fa-xmark');
+      if (x) {
+        const tag = x.closest('.tag');
+        if (tag) tag.remove();
+      }
+    });
   }
 
-  async function generateBlogViaAPI() {
-    // This is a client-side simulation - in production you'd call a backend
-    // For now, we'll use the local template-based generator
-    return generateBlog();
+  function addSampleDraft() {
+    const tmpl = pick(BLOG_TEMPLATES);
+    const tool = pick(TOOL_NAMES);
+    const project = pick(PROJECT_NAMES);
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10);
+
+    const blog = {
+      id: 'bl_draft_' + dateStr + '_' + Math.random().toString(36).slice(2, 6),
+      category: tmpl.category,
+      title: fill(tmpl.title, { tool: tool, project: project }),
+      slug: slugify(fill(tmpl.title, { tool: tool, project: project })),
+      excerpt: fill(tmpl.excerpt, { tool: tool, project: project }),
+      body: fill(tmpl.body, { tool: tool, project: project }),
+      image: '',
+      date: dateStr,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+      agentGenerated: true,
+      test: true,
+      status: 'Draft'
+    };
+
+    state.data.blogs.unshift(blog);
+    saveData();
+    return blog;
   }
 
   /* ---------------------------------------------------------
@@ -1575,6 +1785,7 @@
           <div class="card-head"><div><h2>SEO & chatbot</h2><p>Page title, description and assistant logo</p></div></div>
           ${field({ name: 'seoTitle', label: 'SEO title', value: settings.seoTitle, full: true, placeholder: 'Sahil — Frontend Web Developer' })}
           ${field({ name: 'seoDescription', label: 'SEO description', type: 'textarea', value: settings.seoDescription, rows: 3, full: true })}
+          ${field({ name: 'ogImage', label: 'OG image path', value: settings.ogImage, placeholder: 'assets/og-image.svg' })}
           ${imageField('chatbotLogo', 'Chatbot / robot logo', settings.chatbotLogo)}
         </section>
 
@@ -1582,6 +1793,15 @@
           <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save settings</button>
         </div>
       </form>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Backup and Publish</h2><p>Export or import all portfolio data (blogs, projects, skills, profile, site SEO)</p></div></div>
+        <div class="backup-actions">
+          <button class="btn btn-primary btn-sm" id="exportAllData"><i class="fa-solid fa-file-export"></i> Export all data</button>
+          <button class="btn btn-ghost btn-sm" id="importAllData"><i class="fa-solid fa-file-import"></i> Import data</button>
+        </div>
+        <p style="color:var(--muted);font-size:.78rem;margin-top:10px">Live site par badlav dikhane ke liye export ki hui file ko repo ke data/ folder mein replace karke commit aur push karo.</p>
+      </section>
 
       <section class="card">
         <div class="card-head"><div><h2>Change admin password</h2><p>Stored only as a SHA-256 hash in this browser — never in plain text</p></div><span class="badge badge-soft"><i class="fa-solid fa-lock"></i> Security</span></div>
@@ -1622,9 +1842,10 @@
         youtube: values.youtube.trim(),
         facebook: values.facebook.trim(),
         whatsapp: values.whatsapp.trim(),
+        chatbotLogo: values.chatbotLogo,
+        ogImage: values.ogImage.trim(),
         seoTitle: values.seoTitle.trim(),
         seoDescription: values.seoDescription.trim(),
-        chatbotLogo: values.chatbotLogo
       };
       saveData();
       toast('Settings saved.');
@@ -1646,6 +1867,30 @@
       clearErrors(passwordForm);
       passwordForm.reset();
       toast('Admin password updated.');
+    });
+
+    // Backup & Publish handlers
+    $('#exportAllData', view).addEventListener('click', function () {
+      exportJSON('portfolio-backup.json', state.data);
+    });
+
+    $('#importAllData', view).addEventListener('click', function () {
+      pickFile('.json', function (text) {
+        try {
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object') {
+            return toast('That JSON file is not valid portfolio data.', 'error');
+          }
+          if (!window.confirm('Importing will replace all current data. Continue?')) return;
+          const cleaned = normalizeData(parsed);
+          state.data = cleaned;
+          saveData();
+          toast('Data imported successfully. Refreshing…');
+          setTimeout(() => render(), 500);
+        } catch (e) {
+          toast('Import failed: ' + e.message, 'error');
+        }
+      });
     });
   }
 
@@ -1682,15 +1927,6 @@
 
     window.addEventListener('hashchange', render);
     window.addEventListener('resize', () => { if (!isMobile()) closeSidebar(); });
-
-    // Auto Blog: auto-publish once per day when enabled and first opened today
-    const agent = state.data.blogAgent;
-    if (agent && agent.enabled) {
-      const today = new Date().toISOString().slice(0, 10);
-      if (!agent.lastRun || agent.lastRun.slice(0, 10) < today) {
-        generateBlog();
-      }
-    }
 
     render();
   }

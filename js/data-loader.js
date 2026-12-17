@@ -238,6 +238,7 @@
       date: String(item.date || item.createdAt || ''),
       readTime: String(item.readTime || ''),
       agentGenerated: !!item.agentGenerated,
+      status: String(item.status || 'Published'),
       image: String(item.image || item.coverImage || '')
     };
   }
@@ -287,14 +288,16 @@
   }
 
   function applyBlogs() {
-    var container = document.querySelector('#blogs .ai');
+    var container = document.querySelector('#blogs .bx-grid');
     if (!container) return;
 
     var localBlogs = (data && Array.isArray(data.blogs) ? data.blogs : []).map(normalizeBlog);
 
     fetchAutoBlogs().then(function (autoBlogs) {
-      var all = mergeBlogs(autoBlogs, localBlogs);
-      if (!all.length) all = BLOG_SAMPLES;
+      var all = mergeBlogs(autoBlogs, localBlogs).map(normalizeBlog).filter(function (b) {
+        return (b.status || 'Published') === 'Published';
+      });
+      if (!all.length) all = BLOG_SAMPLES.map(normalizeBlog);
 
       var newestFirst = all.slice().sort(function (a, b) {
         return new Date(b.date || 0) - new Date(a.date || 0);
@@ -302,22 +305,23 @@
       var latest = newestFirst.slice(0, 3);
 
       var html = latest.map(function (item) {
-        var img = item.image
-          ? '<div class="cover" style="background-image:url(\'' + esc(item.image).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"><img src="' + esc(item.image) + '" alt="' + esc(item.title) + '" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
-          : '<div class="cover">' + esc((item.category || 'BLOG').slice(0, 1)) + '</div>';
+        var imgHtml = item.image
+          ? '<div class="bx-cover" style="background-image:url(\'' + esc(item.image).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"><img src="' + esc(item.image) + '" alt="' + esc(item.title) + '" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
+          : '';
         var date = item.date ? new Date(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
         var pageUrl = 'blog/' + encodeURIComponent(String(item.slug || slugify(item.title))) + '.html';
-        return '<div data-body="' + esc(item.body.replace(/\n/g, '&#10;')) + '">' +
-          img +
-          '<small class="pu">' + esc(item.category) + '</small>' +
-          (date ? '<div class="meta" style="font-size:.72rem;color:var(--mut);margin:6px 0 8px">' + esc(date) + '</div>' : '') +
-          '<h3 style="margin-top:8px"><a href="' + pageUrl + '" style="color:inherit">' + esc(item.title) + '</a></h3>' +
-          '<p>' + esc(item.excerpt) + '</p>' +
-          '<a href="' + pageUrl + '" style="color:var(--pu);font-weight:700;font-size:.8rem">Read more ↗</a>' +
-          '</div>';
+        return '<article class="bx-card" data-body="' + esc(item.body.replace(/\n/g, '&#10;')) + '">' +
+          imgHtml +
+          '<div class="bx-meta"><span class="bx-cat">' + esc(item.category) + '</span>' +
+          (date ? '<time class="bx-date">' + esc(date) + '</time>' : '') +
+          '</div>' +
+          '<h3 class="bx-title"><a href="' + pageUrl + '" style="color:inherit;text-decoration:none">' + esc(item.title) + '</a></h3>' +
+          '<p class="bx-excerpt">' + esc(item.excerpt) + '</p>' +
+          '<a class="bx-read" href="' + pageUrl + '">Read more \u2197</a>' +
+          '</article>';
       }).join('');
 
-      html += '<div style="grid-column:1/-1;text-align:center;margin-top:22px"><a href="blog.html" class="pill">View All Posts ↗</a></div>';
+      html += '<div style="text-align:center;margin-top:22px"><a href="blog.html" class="view-all-btn pill">View All Posts \u2197</a></div>';
       container.innerHTML = html;
     });
   }
@@ -397,6 +401,39 @@
   }
 
   /* ---------------------------------------------------------
+     Profiles (certs section) — dynamic from settings + hero
+     --------------------------------------------------------- */
+  function applyProfiles() {
+    var container = document.getElementById('certProfiles');
+    if (!container) return;
+    var settings = (data && data.settings) || {};
+    var hero = (data && data.hero) || {};
+
+    var cards = [];
+    if (settings.github) {
+      cards.push('<div><small class="pu">Coding Profile</small><h3 style="margin-top:8px">GitHub</h3><p>' + esc(settings.github.replace(/^https?:\/\/(www\.)?/, '')) + '</p><a href="' + esc(settings.github) + '" target="_blank" rel="noopener noreferrer" class="pu" style="display:inline-block;margin-top:14px;font-size:.8rem">View profile ↗</a></div>');
+    }
+    if (settings.linkedin) {
+      cards.push('<div><small class="pu">Social Profile</small><h3 style="margin-top:8px">LinkedIn</h3><p>' + esc(settings.linkedin) + '</p><a href="' + esc(settings.linkedin) + '" target="_blank" rel="noopener noreferrer">Open LinkedIn ↗</a></div>');
+    }
+    if (settings.instagram) {
+      cards.push('<div><small class="pu">Social Profile</small><h3 style="margin-top:8px">Instagram</h3><p>' + esc(settings.instagram) + '</p><a href="' + esc(settings.instagram) + '" target="_blank" rel="noopener noreferrer">Open Instagram ↗</a></div>');
+    }
+    if (settings.facebook) {
+      cards.push('<div><small class="pu">Social Profile</small><h3 style="margin-top:8px">Facebook</h3><p>' + esc(settings.facebook) + '</p><a href="' + esc(settings.facebook) + '" target="_blank" rel="noopener noreferrer">Open Facebook ↗</a></div>');
+    }
+    if (settings.youtube) {
+      cards.push('<div><small class="pu">Coding Profile</small><h3 style="margin-top:8px">YouTube</h3><p>' + esc(settings.youtube) + '</p><a href="' + esc(settings.youtube) + '" target="_blank" rel="noopener noreferrer">Open YouTube ↗</a></div>');
+    }
+
+    if (cards.length) {
+      container.innerHTML = cards.join('');
+    } else {
+      container.innerHTML = '<p style="color:var(--mut);text-align:center">No social links set in Settings.</p>';
+    }
+  }
+
+  /* ---------------------------------------------------------
      SEO + chatbot logo
      --------------------------------------------------------- */
   function setMeta(attribute, name, value) {
@@ -418,6 +455,10 @@
       setMeta('name', 'description', settings.seoDescription);
       setMeta('property', 'og:description', settings.seoDescription);
       setMeta('name', 'twitter:description', settings.seoDescription);
+    }
+    if (settings.ogImage) {
+      setMeta('property', 'og:image', settings.ogImage);
+      setMeta('name', 'twitter:image', settings.ogImage);
     }
   }
 
@@ -558,6 +599,9 @@
     // Hide placeholder social links (href="#") with no real URL set,
     // also for visitors who never opened the admin panel.
     applyContact();
+
+    // Profiles section (certs) — render from admin settings
+    applyProfiles();
 
     wireContactForm();
   }

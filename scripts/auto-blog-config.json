@@ -1,0 +1,13 @@
+{
+  "enabled": false,
+  "postsPerWeek": 3,
+  "topics": [
+    "AI Tools",
+    "Web Development",
+    "Frontend",
+    "CSS",
+    "JavaScript",
+    "Portfolio Tips",
+    "Career"
+  ]
+}

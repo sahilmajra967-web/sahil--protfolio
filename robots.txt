@@ -9,4 +9,4 @@ Disallow: /Sahil_Portfolio/
 
 # Sitemap: apni asli live URL daalne ke baad neeche wali line uncomment karo
 # (aur sitemap.xml me YOUR_DOMAIN bhi badlo):
-# Sitemap: https://YOUR_DOMAIN/sitemap.xml
+Sitemap: https://sahilmajra967-web.github.io/sahil--protfolio/sitemap.xml

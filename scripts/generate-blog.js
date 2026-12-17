@@ -19,6 +19,7 @@ const fs = require('fs');
 const SCRIPT_DIR = path.dirname(__filename);
 const BLOGS_FILE = path.join(SCRIPT_DIR, '..', 'data', 'blogs.json');
 const TOPICS_FILE = path.join(SCRIPT_DIR, 'topics.json');
+const CONFIG_FILE = path.join(SCRIPT_DIR, 'auto-blog-config.json');
 
 function readJsonFile(path, fallback) {
   try {
@@ -68,6 +69,17 @@ function countWords(text) {
 }
 
 async function main() {
+  // Read auto-blog config from scripts/auto-blog-config.json
+  const config = readJsonFile(CONFIG_FILE, { enabled: false, postsPerWeek: 3, topics: [] });
+  if (!config.enabled) {
+    console.log('✓ Auto blog skipped: enabled is false in scripts/auto-blog-config.json');
+    return;
+  }
+  if (!process.env.GEMINI_API_KEY) {
+    console.log('✓ Auto blog skipped: GEMINI_API_KEY not set');
+    return;
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     console.error('Error: GEMINI_API_KEY environment variable is not set.');
