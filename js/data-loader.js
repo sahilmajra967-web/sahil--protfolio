@@ -309,7 +309,7 @@
           ? '<div class="bx-cover" style="background-image:url(\'' + esc(item.image).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"><img src="' + esc(item.image) + '" alt="' + esc(item.title) + '" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
           : '';
         var date = item.date ? new Date(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
-        var pageUrl = 'blog/' + encodeURIComponent(String(item.slug || slugify(item.title))) + '.html';
+        var pageUrl = 'post.html?id=' + encodeURIComponent(String(item.id || item.slug || slugify(item.title)));
         return '<article class="bx-card" data-body="' + esc(item.body.replace(/\n/g, '&#10;')) + '">' +
           imgHtml +
           '<div class="bx-meta"><span class="bx-cat">' + esc(item.category) + '</span>' +
