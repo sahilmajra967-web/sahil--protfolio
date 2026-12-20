@@ -7,7 +7,7 @@
     "excerpt": "A simple guide to the AI tools I explored for chat, video, music and voice.",
     "content": "<h2>Introduction</h2><p>In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.</p><h2>What I Like Most</h2><p>What I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.</p><h2>My Tip for Beginners</h2><p>My tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.</p><ul><li>Start with one tool only</li><li>Build a small project with it</li><li>Write down what worked and what didn't</li></ul>",
     "date": "2026-01-15",
-    "coverImage": "assets/images/ai-tools-cover.jpg"
+    "coverImage": "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=300&fit=crop"
   },
   {
     "id": "bl_sample_2",
@@ -48,5 +48,15 @@
     "content": "<h2>The One-Line Rule</h2><p>Use Flexbox when you are lining items up in a single row or column, and Grid when you are placing items on both rows and columns at the same time.</p><h2>Flexbox: One Direction</h2><p>Flexbox works on a single axis. It is great for navigation bars, button groups and centering something inside its parent. You tell the container how items should sit next to each other, and the items line up naturally.</p><h2>Grid: Two Directions</h2><p>Grid works on a two-dimensional layout. You define rows and columns up front, so cards, dashboards and page sections can sit exactly where you want them.</p><h2>When Each One Wins</h2><ul><li>Navbar or toolbar: Flexbox</li><li>Full page layout with a header, sidebar and content: Grid</li><li>Image gallery with equal rows: Grid</li><li>Button or form row: Flexbox</li></ul><h2>A Quick Beginner Tip</h2><p>Do not try to build everything with one system. Start with Grid for the big page structure, then use Flexbox for the small groups inside it. That combination is what most modern sites use.</p>",
     "date": "2026-01-20",
     "coverImage": "https://images.unsplash.com/photo-1587620962725-abab7765cf33?w=400&h=300&fit=crop"
+  },
+  {
+    "id": "bl_champion_gym",
+    "slug": "champion-gym-kaithal",
+    "title": "Champion Gym Kaithal - Gym Website Banayi",
+    "category": "Web Development",
+    "excerpt": "Kaithal ke Champion Gym ke liye modern dark-red theme wali website, jisme Home, About, Services, Workout, Membership, Gallery aur Contact sections hain.",
+    "content": "<h2>Project Overview</h2><p>Maine Kaithal ke Champion Gym ke liye ek modern dark-red theme wali gym website banayi. Isme saara zaroori content add kiya hai taaki members aur naye visitors ko gym ke baare mein sab kuch pata chale.</p><h2>Sections</h2><ul><li><strong>Home:</strong> Gym ka hero section aur welcome message.</li><li><strong>About:</strong> Gym ki kahani, mission aur facilities.</li><li><strong>Services:</strong> Personal training, group classes aur ek extra services jo gym provide karta hai.</li><li><strong>Workout:</strong> Alag-alag workout plans aur exercise routines.</li><li><strong>Membership:</strong> Membership plans aur pricing details.</li><li><strong>Gallery:</strong> Gym ke photos aur equipment images.</li><li><strong>Contact:</strong> Contact form aur gym ka address, phone number.</li></ul><h2>Tech Used</h2><p>Is website ko HTML, CSS aur JavaScript ka use karke banaya hai. Dark-red theme di gayi hai jo gym ke look ko premium banati hai.</p>",
+    "date": "2026-02-10",
+    "coverImage": "champion-gym-blog (2).png"
   }
 ]

@@ -163,28 +163,35 @@
           date: '2026-01-15',
           excerpt: 'A simple guide to the AI tools I explored for chat, video, music and voice.',
           body: 'In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.\n\nWhat I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.\n\nMy tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.',
-          image: ''
+          image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=300&fit=crop'
         },
         {
           id: 'bl_sample_2', slug: 'building-a-gym-website-with-opencode', category: 'Web Development', title: 'Building a Gym Website with OpenCode',
           date: '2026-01-10',
           excerpt: 'How I built a gym website with HTML, CSS and JavaScript inside VS Code.',
           body: 'I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.\n\nI started with a simple layout and then improved the design step by step, checking the result in the browser after every change.\n\nThe biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.',
-          image: ''
+          image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&h=300&fit=crop'
         },
         {
           id: 'bl_sample_3', slug: 'making-turbo-race-on-ai-studio', category: 'Game', title: 'Making Turbo Race on ai.studio',
           date: '2026-01-05',
           excerpt: 'My experience creating a bike and car racing game using Google AI Studio.',
           body: 'Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.\n\nYou can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.\n\nMaking a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.',
-          image: ''
+          image: 'https://images.unsplash.com/photo-1623648728626-25f4f5b68285?w=400&h=300&fit=crop'
         },
         {
           id: 'bl_sample_4', slug: 'how-i-made-this-portfolio-with-ai', category: 'Portfolio', title: 'How I Made This Portfolio with AI',
           date: '2026-01-01',
           excerpt: 'From a reference video to a full website with its own admin panel.',
           body: 'I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.\n\nAfter that I kept adding sections one by one: projects, education, AI tools, blogs and even an admin panel so I can edit the content myself.\n\nThe lesson: start with a clear reference, then improve in small steps.',
-          image: ''
+          image: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb5?w=400&h=300&fit=crop'
+        },
+        {
+          id: 'bl_champion_gym', slug: 'champion-gym-kaithal', category: 'Web Development', title: 'Champion Gym Kaithal - Gym Website Banayi',
+          date: '2026-02-10',
+          excerpt: 'Kaithal ke Champion Gym ke liye modern dark-red theme wali website, jisme Home, About, Services, Workout, Membership, Gallery aur Contact sections hain.',
+          body: 'Maine Kaithal ke Champion Gym ke liye ek modern dark-red theme wali gym website banayi. Isme saara zaroori content add kiya hai taaki members aur naye visitors ko gym ke baare mein sab kuch pata chale.\n\nSections:\n- Home: Gym ka hero section aur welcome message.\n- About: Gym ki kahani, mission aur facilities.\n- Services: Personal training, group classes aur ek extra services jo gym provide karta hai.\n- Workout: Alag-alag workout plans aur exercise routines.\n- Membership: Membership plans aur pricing details.\n- Gallery: Gym ke photos aur equipment images.\n- Contact: Contact form aur gym ka address, phone number.\n\nTech Used:\nIs website ko HTML, CSS aur JavaScript ka use karke banaya hai. Dark-red theme di gayi hai jo gym ke look ko premium banati hai.',
+          image: 'images/champion-gym-blog.png'
         }
       ],
       settings: {
