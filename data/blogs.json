@@ -7,7 +7,7 @@
     "excerpt": "A simple guide to the AI tools I explored for chat, video, music and voice.",
     "content": "<h2>Introduction</h2><p>In my AI Tools class I keep a notes file and add every new tool we learn. So far I have explored tools for chatting and research like ChatGPT, Gemini and Claude, tools for building like Google AI Studio and OpenCode, and creative tools for video, music and voice such as Google Flow, Kling AI, PixVerse, Suno AI and ElevenLabs.</p><h2>What I Like Most</h2><p>What I like most is that each tool solves a different problem. Some help me write and think, some help me design, and some let me create videos or songs without a big team.</p><h2>My Tip for Beginners</h2><p>My tip for beginners: pick one tool, try a small project, and write down what worked. That is exactly how my class notes grew.</p><ul><li>Start with one tool only</li><li>Build a small project with it</li><li>Write down what worked and what didn't</li></ul>",
     "date": "2026-01-15",
-    "coverImage": ""
+    "coverImage": "assets/images/ai-tools-cover.jpg"
   },
   {
     "id": "bl_sample_2",
@@ -17,7 +17,7 @@
     "excerpt": "How I built a gym website with HTML, CSS and JavaScript inside VS Code.",
     "content": "<h2>Getting Started</h2><p>I built a gym website using HTML, CSS and JavaScript. I worked inside VS Code and used OpenCode with the free Nemotron 3 Ultra model to help me write and fix the code.</p><h2>My Process</h2><p>I started with a simple layout and then improved the design step by step, checking the result in the browser after every change.</p><h2>The Biggest Lesson</h2><p>The biggest lesson was to give the AI clear, small instructions instead of one huge request. Small steps made the code easier to understand and easier to fix.</p><ul><li>Use clear, small instructions</li><li>Check the browser after every change</li><li>Improve step by step</li></ul>",
     "date": "2026-01-10",
-    "coverImage": ""
+    "coverImage": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&h=300&fit=crop"
   },
   {
     "id": "bl_sample_3",
@@ -27,7 +27,7 @@
     "excerpt": "My experience creating a bike and car racing game using Google AI Studio.",
     "content": "<h2>The Game Idea</h2><p>Turbo Race is a bike and car racing game that I made on Google AI Studio. I described the game idea in simple words and improved it with follow-up prompts.</p><h2>What I Learned</h2><p>You can play it from the Projects section of this portfolio. I am still learning, so I keep testing the game and noting what to improve next.</p><h2>Prompting Tips</h2><p>Making a game taught me that good prompts need details, like how the controls work, how fast things move and how the game should look.</p><ul><li>Add details to your prompts</li><li>Test the game often</li><li>Note what to improve next</li></ul>",
     "date": "2026-01-05",
-    "coverImage": ""
+    "coverImage": "https://images.unsplash.com/photo-1623648728626-25f4f5b68285?w=400&h=300&fit=crop"
   },
   {
     "id": "bl_sample_4",
@@ -37,7 +37,7 @@
     "excerpt": "From a reference video to a full website with its own admin panel.",
     "content": "<h2>Starting Point</h2><p>I created this portfolio by showing an AI a reference design video and my photo, then asking it to match the style: a dark theme, purple glow and smooth animations.</p><h2>Building Process</h2><p>After that I kept adding sections one by one: projects, education, AI tools, blogs and even an admin panel so I can edit the content myself.</p><h2>The Lesson</h2><p>The lesson: start with a clear reference, then improve in small steps.</p>",
     "date": "2026-01-01",
-    "coverImage": ""
+    "coverImage": "https://images.unsplash.com/photo-1542744173-8e7e53415bb5?w=400&h=300&fit=crop"
   },
   {
     "id": "bl_sample_5",
@@ -47,6 +47,6 @@
     "excerpt": "Grid and Flexbox both lay out pages, but they solve different problems. Here is a simple rule for choosing.",
     "content": "<h2>The One-Line Rule</h2><p>Use Flexbox when you are lining items up in a single row or column, and Grid when you are placing items on both rows and columns at the same time.</p><h2>Flexbox: One Direction</h2><p>Flexbox works on a single axis. It is great for navigation bars, button groups and centering something inside its parent. You tell the container how items should sit next to each other, and the items line up naturally.</p><h2>Grid: Two Directions</h2><p>Grid works on a two-dimensional layout. You define rows and columns up front, so cards, dashboards and page sections can sit exactly where you want them.</p><h2>When Each One Wins</h2><ul><li>Navbar or toolbar: Flexbox</li><li>Full page layout with a header, sidebar and content: Grid</li><li>Image gallery with equal rows: Grid</li><li>Button or form row: Flexbox</li></ul><h2>A Quick Beginner Tip</h2><p>Do not try to build everything with one system. Start with Grid for the big page structure, then use Flexbox for the small groups inside it. That combination is what most modern sites use.</p>",
     "date": "2026-01-20",
-    "coverImage": ""
+    "coverImage": "https://images.unsplash.com/photo-1587620962725-abab7765cf33?w=400&h=300&fit=crop"
   }
 ]
