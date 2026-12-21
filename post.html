@@ -150,7 +150,7 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:40px 6vw}
   var imgHtml=b.image?'<img src="'+esc(b.image)+'" alt="'+esc(b.title)+' cover">':'<span>'+esc((b.category||'BLOG').slice(0,1))+'</span>';
   var metaBits=[esc(b.category||'Blog'),esc(fmtDate(b.date))];
   if(b.readTime) metaBits.push(esc(b.readTime));
-  container.innerHTML='<a href="blog.html" class="back"><i class="fa-solid fa-arrow-left"></i> Back to Blogs</a>'+
+  container.innerHTML=
    '<div class="cover">'+imgHtml+'</div>'+
    '<div class="meta"><strong>'+esc(b.title)+'</strong><span>'+metaBits.join(' · ')+'</span></div>'+
    '<span class="cat">'+esc(b.category||'Blog')+'</span>'+(b.agentGenerated?' <span class="cat" title="Ye post AI se generate hui hai">AI-generated</span>':'')+
