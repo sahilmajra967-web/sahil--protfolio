@@ -44,7 +44,7 @@ nav a{transition:color .3s}
 .card{background:linear-gradient(180deg,#0e0b20 30%,#241a58 75%,#5b3fd6);border:1px solid #8b6cf744;border-radius:24px;padding:24px;display:flex;flex-direction:column;transition:.4s;overflow:hidden;min-height:0}
 .card:hover{transform:translateY(-6px);box-shadow:0 20px 50px #6a4be066;border-color:#8b6cf766}
 .cover{width:100%;height:140px;border-radius:20px;background:#1a1240;border:1px solid #ffffff14;display:grid;place-items:center;color:var(--mut);font-size:.8rem;margin-bottom:12px;overflow:hidden;position:relative}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover img{width:100%;height:100%;object-fit:contain;display:block}
 .cat{display:inline-block;font-size:.8rem;font-weight:700;color:var(--pu);margin-bottom:8px}
 .card h3{font-family:var(--fd);font-weight:800;font-size:clamp(1.05rem,1.5vw,1.25rem);margin:14px 0 10px;line-height:1.3}
 .card h3 a{color:inherit;text-decoration:none}
@@ -140,7 +140,7 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:40px 6vw}
     });
     empty.style.display=list.length?'none':'block';
     grid.innerHTML=list.map(function(b){
-     var imgHtml=b.image?'<img src="'+esc(b.image)+'" alt="'+esc(b.title)+' cover">':'<span>'+esc((b.category||'BLOG').slice(0,1))+'</span>';
+      var imgHtml=b.image?'<img src="'+b.image+'" alt="'+esc(b.title)+' cover">':'<span>'+esc((b.category||'BLOG').slice(0,1))+'</span>';
      return '<article class="card"><div class="cover">'+imgHtml+'</div><span class="cat">'+esc(b.category||'Blog')+'</span><h3><a href="' + esc(b.pageUrl) + '" style="color:inherit">'+esc(b.title)+'</a></h3><p>'+esc(b.excerpt||'')+'</p><div class="meta"><span>'+esc((function(d){var x=Date.parse(d||'');return isNaN(x)?String(d||''):new Date(x).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});})(b.date))+(b.readTime?' · '+esc(b.readTime):'')+'</span><a href="' + esc(b.pageUrl) + '" class="readmore">Read more <i class="fa-solid fa-arrow-right"></i></a></div></article>';
     }).join('');
    }

@@ -32,7 +32,7 @@ nav{display:flex;gap:clamp(18px,4vw,60px)}nav a{transition:color .3s}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--pu);font-weight:700;font-size:.85rem;margin-bottom:20px;text-decoration:none}
 .back:hover{text-decoration:underline}
 .cover{width:100%;height:260px;border-radius:26px;background:#1a1240;border:1px solid #ffffff14;display:grid;place-items:center;color:var(--mut);font-size:.85rem;margin-bottom:20px;overflow:hidden;position:relative}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover img{width:100%;height:100%;object-fit:contain;display:block}
 .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--mut);margin-bottom:6px}
 .meta strong{color:#fff}
 h1{font-family:var(--fd);font-weight:800;font-size:clamp(1.8rem,3vw,2.4rem);line-height:1.2;margin:12px 0 6px}
@@ -147,7 +147,7 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:40px 6vw}
    setOg('meta[property="og:title"]',b.title);setOg('meta[property="og:description"]',b.excerpt||'');
    setOg('meta[name="twitter:title"]',b.title);setOg('meta[name="twitter:description"]',b.excerpt||'');}
   if(!b){showNotFound();return;}
-  var imgHtml=b.image?'<img src="'+esc(b.image)+'" alt="'+esc(b.title)+' cover">':'<span>'+esc((b.category||'BLOG').slice(0,1))+'</span>';
+  var imgHtml=b.image?'<img src="'+b.image+'" alt="'+esc(b.title)+' cover">':'<span>'+esc((b.category||'BLOG').slice(0,1))+'</span>';
   var metaBits=[esc(b.category||'Blog'),esc(fmtDate(b.date))];
   if(b.readTime) metaBits.push(esc(b.readTime));
   container.innerHTML=

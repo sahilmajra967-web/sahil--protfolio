@@ -306,7 +306,7 @@
 
       var html = latest.map(function (item) {
         var imgHtml = item.image
-          ? '<div class="bx-cover" style="background-image:url(\'' + esc(item.image).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"><img src="' + esc(item.image) + '" alt="' + esc(item.title) + '" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
+          ? '<div class="bx-cover" style="background-image:url(\'' + item.image.replace(/'/g, '%27') + '\');background-size:cover;background-position:center"><img src="' + item.image + '" alt="' + esc(item.title) + '" style="width:100%;height:100%;object-fit:contain;display:block"></div>'
           : '';
         var date = item.date ? new Date(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
         var pageUrl = 'post.html?id=' + encodeURIComponent(String(item.id || item.slug || slugify(item.title)));

@@ -70,7 +70,7 @@ rakhna padega. Live par ghumne wala URL hi kaafi "chhupa" nahi hai — password 
    un sections ka portfolio content waise hi dikhta hai.)
 4. Dashboard par nakli visitors/chart nahi hai — Latest blogs (5) aur Latest projects dikhte hain.
 
-### Blogs dedupe (Total Blogs = 4)
+### Blogs dedupe (Total Blogs = 6)
 
 `data/blogs.json` aur localStorage blogs merge hote waqt **slug** se dedupe hote hain
 (same blog ke alag `id` ho sakte hain admin vs file me). Later = admin-edited version
